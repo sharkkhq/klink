@@ -1,12 +1,12 @@
 # klink
 
-Settings.app (Klink) — standalone modular System Settings hub for Rayquaza Desktop
+Settings.app (Klink) — standalone modular System Settings hub for Emerald Desktop
 
-Part of the **Groudon OS / Rayquaza Desktop** ecosystem (`https://github.com/groudon-os/groudon`).
+Part of the **Ruby OS / Emerald Desktop** ecosystem (`https://github.com/sharkkhq/ruby`).
 
-## Mounting in Groudon
+## Mounting in Ruby
 
-Mounted as a git submodule at `user/apps/klink` inside `groudon-os/groudon`.
+Mounted as a git submodule at `user/apps/klink` inside `sharkkhq/ruby` (`https://github.com/sharkkhq/klink`).
 
 ## License
 

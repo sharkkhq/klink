@@ -1,5 +1,5 @@
 -- Settings.app (Klink) controller — Full 9-Plug Switchboard Suite (Kahlua Lua 5.5)
--- Genuine 1:1 elementary OS 8 visual & behavioral parity over Groudon / Rayquaza / Milotic.
+-- Genuine 1:1 elementary OS 8 visual & behavioral parity over Ruby / Emerald / Milotic.
 
 local MOD_CTRL = 0x04
 local MOD_ALT  = 0x08
@@ -84,7 +84,7 @@ local search_index = {
     { title = "Dim Wallpaper With Dark Style", crumb = "Desktop → Appearance → Style", keywords = "dim wallpaper dark scrim", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
     { title = "Accent Color", crumb = "Desktop → Appearance → Accent Color", keywords = "accent color aqua blue purple pink red orange yellow green graphite palette tint", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
     { title = "Text Size", crumb = "Desktop → Appearance → Text & Motion", keywords = "text size scale default large larger accessibility readability", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
-    { title = "System Font", crumb = "Desktop → Appearance → System Font", keywords = "system font typeface typography family inter ttf otf woff gfnt custom font file", icon = "preferences-desktop-font", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
+    { title = "System Font", crumb = "Desktop → Appearance → System Font", keywords = "system font typeface typography family inter ttf otf woff glyf custom font file", icon = "preferences-desktop-font", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
     { title = "Reduce Motion", crumb = "Desktop → Appearance → Text & Motion", keywords = "reduce motion animations accessibility", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
     { title = "Always Show Scrollbars", crumb = "Desktop → Appearance → Text & Motion", keywords = "scrollbars overlay accessibility", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
     { title = "Wallpaper", crumb = "Desktop → Wallpaper", keywords = "wallpaper background photo image picture solid color zoom centered spanned import", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-wallpaper", tabs_id = "desktop-tabs", tab_idx = 1 },
@@ -144,25 +144,25 @@ local search_index = {
     { title = "Show Date & Day of Week", crumb = "Date & Time → Panel Date & Calendar", keywords = "show date weekday week numbers panel top bar calendar", icon = "preferences-system-time", page = "page-datetime", page_title = "Date & Time" },
 
     -- Plug 9: System
-    { title = "System & Operating System", crumb = "System → Operating System", keywords = "system about groudon rayquaza os version kernel updates", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-os", tabs_id = "system-tabs", tab_idx = 0 },
+    { title = "System & Operating System", crumb = "System → Operating System", keywords = "system about ruby emerald os version kernel updates", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-os", tabs_id = "system-tabs", tab_idx = 0 },
     { title = "Run Welcome Onboarding", crumb = "System → Operating System → System Actions", keywords = "onboarding welcome setup first run wizard", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-os", tabs_id = "system-tabs", tab_idx = 0 },
     { title = "Open System Monitor", crumb = "System → Operating System → System Actions", keywords = "system monitor processes jobs cpu usage", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-os", tabs_id = "system-tabs", tab_idx = 0 },
     { title = "Restore Default Settings", crumb = "System → Operating System → Restore Defaults", keywords = "restore reset factory defaults desktop.toml", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-os", tabs_id = "system-tabs", tab_idx = 0 },
     { title = "Hardware, CPU & Memory (RAM)", crumb = "System → Hardware", keywords = "hardware cpu cores processor ram memory architecture x86_64 aarch64 graphics", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-hw", tabs_id = "system-tabs", tab_idx = 1 },
-    { title = "Storage (GFS CoW Disk)", crumb = "System → Hardware → Storage", keywords = "storage disk gfs cow capacity volume space blocks", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-hw", tabs_id = "system-tabs", tab_idx = 1 }
+    { title = "Storage (GeodeFS / GFS CoW Disk)", crumb = "System → Hardware → Storage", keywords = "storage disk gfs geodefs cow capacity volume space blocks", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-hw", tabs_id = "system-tabs", tab_idx = 1 }
 }
 
 -- Known metadata for built-in system .app bundles (capability transparency inspector)
 local known_apps = {
-    ["Settings.app"]    = { title = "System Settings", icon = "preferences-system",       runtime = "Isolated Kahlua — Own Proc & VmSpace", perms = "system_settings, storage_folder", elevated = true,  desc = "Can persist Rayquaza desktop preferences in /Settings and inspect /Applications, /System/Wallpapers & /Home/Pictures." },
+    ["Settings.app"]    = { title = "System Settings", icon = "preferences-system",       runtime = "Isolated Kahlua — Own Proc & VmSpace", perms = "system_settings, storage_folder", elevated = true,  desc = "Can persist Emerald desktop preferences in /Settings and inspect /Applications, /System/Wallpapers & /Home/Pictures." },
     ["Files.app"]       = { title = "Files",           icon = "system-file-manager",      runtime = "Isolated Kahlua — Own Proc & VmSpace", perms = "storage_folder, system_settings", elevated = true,  desc = "Scoped filesystem browsing plus Set as Wallpaper / desktop actions." },
-    ["Terminal.app"]    = { title = "Terminal",        icon = "utilities-terminal",       runtime = "Native GEX — Isolated Job",            perms = "console_stream",                  elevated = true,  desc = "Direct ConsoleStream channel to the interactive Groudon shell." },
-    ["Code.app"]        = { title = "Code",            icon = "accessories-text-editor",  runtime = "Native GEX — Isolated Job",            perms = "storage_folder",                  elevated = true,  desc = "Scoped storage access for opening and saving source documents." },
-    ["Onboarding.app"]  = { title = "Onboarding",      icon = "system-software-install",  runtime = "Isolated Kahlua — Own Proc & VmSpace", perms = "system_settings",                 elevated = true,  desc = "First-run Rayquaza style, accent, scale, and dock configuration." },
+    ["Terminal.app"]    = { title = "Terminal",        icon = "utilities-terminal",       runtime = "Native EXE — Isolated Job",            perms = "console_stream",                  elevated = true,  desc = "Direct ConsoleStream channel to the interactive Ruby shell." },
+    ["Code.app"]        = { title = "Code",            icon = "accessories-text-editor",  runtime = "Native EXE — Isolated Job",            perms = "storage_folder",                  elevated = true,  desc = "Scoped storage access for opening and saving source documents." },
+    ["Onboarding.app"]  = { title = "Onboarding",      icon = "system-software-install",  runtime = "Isolated Kahlua — Own Proc & VmSpace", perms = "system_settings",                 elevated = true,  desc = "First-run Emerald style, accent, scale, and dock configuration." },
     ["Showcase.app"]    = { title = "Showcase",        icon = "applications-development", runtime = "Isolated Kahlua — Own Proc & VmSpace", perms = "Sandboxed — Zero Extra Capabilities", elevated = false, desc = "Holds only the 4 mandatory graphical slots (Slots 3–6); zero extra grants." },
     ["Calculator.app"]  = { title = "Calculator",      icon = "accessories-calculator",   runtime = "Isolated Kahlua — Own Proc & VmSpace", perms = "Sandboxed — Zero Extra Capabilities", elevated = false, desc = "Holds only the 4 mandatory graphical slots (Slots 3–6); zero extra grants." },
-    ["Monitor.app"]     = { title = "System Monitor",  icon = "utilities-system-monitor", runtime = "Isolated Kahlua — Own Proc & VmSpace", perms = "system_settings, storage_folder", elevated = true,  desc = "Reads live GroudonSysPage telemetry, GFS stats, and /Applications inventory." },
-    ["ImageViewer.app"] = { title = "Image Viewer",    icon = "multimedia-photo-viewer",  runtime = "Isolated Kahlua — Own Proc & VmSpace", perms = "storage_folder",                  elevated = true,  desc = "Scoped read access for opening PNG and GVEC artwork." }
+    ["Monitor.app"]     = { title = "System Monitor",  icon = "utilities-system-monitor", runtime = "Isolated Kahlua — Own Proc & VmSpace", perms = "system_settings, storage_folder", elevated = true,  desc = "Reads live RubySysPage telemetry, GeodeFS (GFS) stats, and /Applications inventory." },
+    ["ImageViewer.app"] = { title = "Image Viewer",    icon = "multimedia-photo-viewer",  runtime = "Isolated Kahlua — Own Proc & VmSpace", perms = "storage_folder",                  elevated = true,  desc = "Scoped read access for opening PNG and VEX artwork." }
 }
 
 local default_app_order = {
@@ -598,7 +598,7 @@ local function font_format_badge(name)
     local n = string.len(name)
     if n >= 5 then
         local ext5 = string.lower(string.sub(name, n - 4, n))
-        if ext5 == ".gfnt" then return "GFNT" end
+        if ext5 == ".glyf" then return "GLYF" end
         if ext5 == ".woff" then return "WOFF" end
     end
     if n >= 4 then
@@ -703,7 +703,7 @@ refresh_fonts = function()
         if #font_items == 1 then fword = " font file" end
         ui_set_text("font-source-note", "Discovered " .. tostring(#font_items) .. fword .. " across /System/Fonts, /Settings/Fonts & /Home/Fonts — click to apply live")
     else
-        ui_set_text("font-source-note", "No custom fonts found in /System/Fonts, /Settings/Fonts, or /Home/Fonts — drop .ttf/.otf/.woff/.gfnt files or enter a path below")
+        ui_set_text("font-source-note", "No custom fonts found in /System/Fonts, /Settings/Fonts, or /Home/Fonts — drop .ttf/.otf/.woff/.glyf files or enter a path below")
     end
     render_fonts_list()
 end
@@ -751,7 +751,7 @@ end
 local function apply_custom_font_path()
     local p = trim_str(font_custom_path)
     if p == "" then
-        ui_show_toast("Enter a path to a .ttf, .otf, .woff, or .gfnt font file")
+        ui_show_toast("Enter a path to a .ttf, .otf, .woff, or .glyf font file")
         return
     end
     apply_font_path(p, base_name(p))
@@ -962,8 +962,8 @@ local function render_apps_list()
 
         if meta ~= nil then
             icon_name = meta.icon
-            if string.find(meta.runtime, "Native GEX", 1, true) ~= nil then
-                runtime_short = "Native GEX"
+            if string.find(meta.runtime, "Native EXE", 1, true) ~= nil then
+                runtime_short = "Native EXE"
             end
             perm_lbl = meta.perms
             elevated = meta.elevated
@@ -1057,13 +1057,13 @@ function on_refresh_apps()
 end
 
 -- ============================================================================
--- Plug 9: System — Live GroudonSysPage + GFS Volume Telemetry
+-- Plug 9: System — Live RubySysPage + GeodeFS (GFS) Volume Telemetry
 -- ============================================================================
 
 refresh_sys_info = function()
     local info = ui_sys_info()
     if info ~= nil then
-        ui_set_text("sys-version", "Groudon OS " .. tostring(info.version) .. " — Rayquaza Desktop")
+        ui_set_text("sys-version", "Ruby OS " .. tostring(info.version) .. " — Emerald Desktop")
         ui_set_text("sys-arch", tostring(info.arch))
         local core_word = " CPU cores"
         if info.cores == 1 then core_word = " CPU core" end
@@ -1090,7 +1090,7 @@ refresh_sys_info = function()
         if frac > 1.0 then frac = 1.0 end
         ui_set_value("sys-storage-bar", frac)
     else
-        ui_set_text("sys-storage-text", "Groudon HD — 16.0 MiB GFS CoW (4 KiB blocks)")
+        ui_set_text("sys-storage-text", "Ruby HD — 16.0 MiB GeodeFS (GFS) CoW (4 KiB blocks)")
         ui_set_value("sys-storage-bar", 0.18)
     end
 end

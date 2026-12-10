@@ -115,7 +115,7 @@
                                         <label class="plug-sub">12h / 24h panel clock</label>
                                     </box>
                                 </button>
-                                <button id="plug-system" class="plug-tile" tooltip="View Groudon OS, hardware specs, storage, and restore defaults" on-click="on_open_system">
+                                <button id="plug-system" class="plug-tile" tooltip="View Ruby OS, hardware specs, storage, and restore defaults" on-click="on_open_system">
                                     <icon name="computer" size="48"/>
                                     <box class="plug-text">
                                         <label class="plug-title">System</label>
@@ -858,7 +858,7 @@
                         <box id="appstab-defaults" class="tab-pane">
                             <box class="card">
                                 <label class="title-3">Default Applications</label>
-                                <label class="caption">Canonical Rayquaza .app bundles discovered directly from /Applications</label>
+                                <label class="caption">Canonical Emerald .app bundles discovered directly from /Applications</label>
                                 <grid columns="2" gap="10">
                                     <box class="default-app-tile">
                                         <icon name="utilities-terminal" size="24"/>
@@ -923,7 +923,7 @@
                                     <label class="title-4-strong">Declared Extra Capabilities (app.toml)</label>
                                     <label id="insp-extra-badge" class="perm-badge-elevated">system_settings, storage_folder</label>
                                 </box>
-                                <label id="insp-extra-desc" class="caption">Explicitly granted by Rayquaza policy; zero ambient filesystem or socket access.</label>
+                                <label id="insp-extra-desc" class="caption">Explicitly granted by Emerald policy; zero ambient filesystem or socket access.</label>
                             </box>
 
                             <box class="card">
@@ -1023,8 +1023,8 @@
                                         <icon name="distributor-logo" size="48"/>
                                     </box>
                                     <box class="tight grow-col">
-                                        <label class="title-2">Groudon OS</label>
-                                        <label id="sys-version" class="caption">Groudon OS 0.1.0 — Rayquaza Desktop</label>
+                                        <label class="title-2">Ruby OS</label>
+                                        <label id="sys-version" class="caption">Ruby OS 0.1.0 — Emerald Desktop</label>
                                         <label id="sys-os-summary" class="caption">Bare-metal monolithic kernel · Kyogre Assembly &amp; Hydro</label>
                                     </box>
                                 </box>
@@ -1061,7 +1061,7 @@
                                 <box class="row spaced">
                                     <icon name="computer" size="64"/>
                                     <box class="tight grow-col">
-                                        <label class="title-2">Groudon Workstation</label>
+                                        <label class="title-2">Ruby Workstation</label>
                                         <label id="sys-summary" class="caption">Loading hardware info…</label>
                                     </box>
                                 </box>
@@ -1083,8 +1083,8 @@
                                 </box>
                                 <box class="tight row-div">
                                     <box class="row between">
-                                        <label class="dim-label">Storage (GFS CoW)</label>
-                                        <label id="sys-storage-text" class="monospace">Groudon HD · 16.0 MiB GFS CoW</label>
+                                        <label class="dim-label">Storage (GeodeFS CoW)</label>
+                                        <label id="sys-storage-text" class="monospace">Ruby HD · 16.0 MiB GeodeFS (GFS) CoW</label>
                                     </box>
                                     <progress-bar id="sys-storage-bar" class="storage-bar" fraction="0.18"/>
                                 </box>

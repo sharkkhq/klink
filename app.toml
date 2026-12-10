@@ -1,10 +1,10 @@
 name = "Settings"
-identifier = "groudon.settings"
+identifier = "ruby.settings"
 summary = "System appearance, displays, input, notifications, network, applications, and hardware settings"
 category = "System"
 runtime = "kahlua"
 entry = "main.lua"
 view = "view.uiml"
 style = "style.css"
-icon = "icon.gvec"
+icon = "icon.vex"
 permissions = ["system_settings", "storage_folder"]
