@@ -402,8 +402,8 @@
                                         <label class="monitor-badge-text">Display 1</label>
                                     </box>
                                     <box class="monitor-center">
-                                        <label class="monitor-blue-title centered">VirtIO-GPU / UEFI GOP</label>
-                                        <label id="disp-monitor-scale" class="monitor-blue-sub centered">Scale 100% (1.0x) · Porygon Pure-CSD 12-bit Linear-Light</label>
+                                        <label id="disp-monitor-title" class="monitor-blue-title centered">Primary Display</label>
+                                        <label id="disp-monitor-scale" class="monitor-blue-sub centered">Scale 100%</label>
                                     </box>
                                 </box>
                             </box>

@@ -22,6 +22,16 @@ local text_scale = 0
 local clock_24h = 1
 local dnd_enabled = 0
 
+-- Live hardware EDID display telemetry (synced from ui_sys_info)
+local disp_name = "Primary Display"
+local disp_w = 0
+local disp_h = 0
+local disp_hz = 0
+local disp_mm_w = 0
+local disp_mm_h = 0
+local disp_ppi = 0
+local disp_has_edid = false
+
 -- Wallpaper gallery state
 local wp_items = {}
 local wp_active_id = "day"
@@ -57,6 +67,7 @@ local accent_names = {
 
 local scale_values = { 65536, 81920, 98304, 131072 }
 local scale_labels = { "100% (1.0x)", "125% (1.25x)", "150% (1.5x)", "200% (2.0x)" }
+local scale_pcts   = { "100%", "125%", "150%", "200%" }
 
 local desktop_tab_ids  = { "dtab-appearance", "dtab-wallpaper", "dtab-dock", "dtab-multitasking" }
 local displays_tab_ids = { "disptab-displays", "disptab-nightlight" }
@@ -269,6 +280,7 @@ local refresh_wallpapers
 local refresh_fonts
 local refresh_notif_apps
 local apply_search_filter
+local sync_appearance_from_desktop
 
 -- ============================================================================
 -- Navigation & Deep Search Engine
@@ -301,6 +313,8 @@ local function open_search_match(entry)
         refresh_fonts()
     elseif entry.page == "page-notifications" then
         refresh_notif_apps()
+    elseif entry.page == "page-displays" then
+        sync_appearance_from_desktop()
     end
 
     open_plug(entry.page, entry.page_title)
@@ -1115,7 +1129,10 @@ function on_open_applications()
     open_plug("page-applications", "Applications")
 end
 
-function on_open_displays() open_plug("page-displays", "Displays") end
+function on_open_displays()
+    sync_appearance_from_desktop()
+    open_plug("page-displays", "Displays")
+end
 function on_open_keyboard() open_plug("page-keyboard", "Keyboard") end
 function on_open_mouse()    open_plug("page-mouse", "Mouse & Touchpad") end
 function on_open_sound()    open_plug("pane-sound", "Sound") end
@@ -1168,13 +1185,53 @@ local function apply_accent_ui(idx)
     ui_set_text("accent-readout", accent_names[idx + 1] or "Blue")
 end
 
+local function update_display_card()
+    local title = disp_name
+    if title == nil or title == "" then
+        title = "Primary Display"
+    end
+    ui_set_text("disp-monitor-title", title)
+
+    local pct = scale_pcts[current_scale_idx + 1] or "100%"
+    local parts = {}
+    if disp_w > 0 and disp_h > 0 then
+        local res_s = tostring(disp_w) .. " × " .. tostring(disp_h)
+        if disp_hz > 0 then
+            res_s = res_s .. " @ " .. tostring(disp_hz) .. " Hz"
+        end
+        table.insert(parts, res_s)
+    end
+    if disp_ppi > 0 then
+        table.insert(parts, tostring(disp_ppi) .. " PPI")
+    end
+    table.insert(parts, "Scale " .. pct)
+    ui_set_text("disp-monitor-scale", table.concat(parts, " · "))
+end
+
+local function apply_display_info(info)
+    if info == nil then return end
+    if info.display_name ~= nil and info.display_name ~= "" then
+        disp_name = tostring(info.display_name)
+    else
+        disp_name = "Primary Display"
+    end
+    disp_w = info.display_w or 0
+    disp_h = info.display_h or 0
+    disp_hz = info.display_hz or 0
+    disp_mm_w = info.display_mm_w or 0
+    disp_mm_h = info.display_mm_h or 0
+    disp_ppi = info.display_ppi or 0
+    disp_has_edid = (info.display_has_edid == true)
+    update_display_card()
+end
+
 local function apply_scale_ui(idx)
     if idx == nil or idx < 0 or idx > 3 then idx = 0 end
     current_scale_idx = idx
     local lbl = scale_labels[idx + 1] or "100% (1.0x)"
     ui_set_value("scale-mode", idx)
     ui_set_text("scale-readout", lbl)
-    ui_set_text("disp-monitor-scale", "Scale " .. lbl .. " · Porygon Pure-CSD 12-bit Linear-Light")
+    update_display_card()
 end
 
 local function warmth_label(val)
@@ -1339,7 +1396,7 @@ local function apply_dnd_ui(val)
     end
 end
 
-local function sync_appearance_from_desktop()
+sync_appearance_from_desktop = function()
     is_syncing = true
     local info = ui_sys_info()
     if info ~= nil then
@@ -1373,6 +1430,7 @@ local function sync_appearance_from_desktop()
         if info.text_scale ~= nil and info.text_scale >= 0 and info.text_scale <= 2 then
             apply_text_scale_ui(info.text_scale)
         end
+        apply_display_info(info)
     end
     is_syncing = false
 end
@@ -1610,7 +1668,15 @@ end
 
 function on_detect_displays()
     sync_appearance_from_desktop()
-    ui_show_toast("Detected 1 display (VirtIO-GPU / UEFI GOP)")
+    local name = disp_name
+    if name == nil or name == "" then
+        name = "Primary Display"
+    end
+    if disp_w > 0 and disp_h > 0 then
+        ui_show_toast("Detected 1 display: " .. name .. " (" .. tostring(disp_w) .. "×" .. tostring(disp_h) .. ")")
+    else
+        ui_show_toast("Detected 1 display: " .. name)
+    end
 end
 
 function on_night_light_toggle(checked)
