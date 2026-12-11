@@ -95,7 +95,7 @@ button.plug-tile {
     gap: 10pt;
     min-height: 68pt;
     background: transparent;
-    border: none;
+    border: 1pt transparent;
     border-radius: 8pt;
     inner-highlight: none;
     shadow: none;
@@ -104,14 +104,14 @@ button.plug-tile {
 
 button.plug-tile:hover {
     background: @hover-tint;
-    border: none;
+    border: 1pt transparent;
     inner-highlight: none;
     shadow: none;
 }
 
 button.plug-tile:active {
     background: @active-tint;
-    border: none;
+    border: 1pt transparent;
     inner-highlight: none;
     shadow: none;
 }
@@ -167,6 +167,7 @@ button.plug-tile:focus {
     justify: between;
     padding: 8pt 12pt;
     gap: 12pt;
+    border: 1pt transparent;
     border-radius: 5pt;
     cursor: pointer;
 }
@@ -242,23 +243,20 @@ button.plug-tile:focus {
     padding: 10pt;
     gap: 6pt;
     width: 220pt;
-    background: @view-bg;
+    background: @window-bg;
     border: 1pt @border-subtle;
     border-radius: 8pt;
-    inner-highlight: 1pt @inner-highlight;
-    shadow: 0pt 1pt 2pt @shadow-subtle;
+    shadow: 0pt 1pt 1pt @shadow-subtle;
 }
 
 .style-card:hover {
     border: 1pt @border-strong;
 }
 
-.style-card-active {
-    border: 2pt @accent;
-}
-
-.style-card-active:hover {
-    border: 2pt @accent;
+.style-card.style-card-active,
+.style-card.style-card-active:hover {
+    border: 2pt @accent-border;
+    padding: 9pt;
 }
 
 .style-card-title {
@@ -471,7 +469,7 @@ button.plug-tile:focus {
     justify: between;
     padding: 8pt 10pt;
     gap: 10pt;
-    background: @sidebar-bg;
+    background: @view-bg;
     border: 1pt @border-subtle;
     border-radius: 5pt;
     cursor: pointer;
@@ -479,9 +477,11 @@ button.plug-tile:focus {
 
 .font-row:hover {
     background: @hover-tint;
+    border: 1pt @border-strong;
 }
 
-.font-row-active {
+.font-row.font-row-active,
+.font-row.font-row-active:hover {
     background: @accent-bg;
     border: 1pt @accent-border;
 }
@@ -508,8 +508,10 @@ button.plug-tile:focus {
     border: 1pt @border-strong;
 }
 
-.wp-tile-active {
-    border: 3pt @accent;
+.wp-tile.wp-tile-active,
+.wp-tile.wp-tile-active:hover {
+    border: 3pt @accent-border;
+    padding: 4pt;
 }
 
 .wp-preview {
@@ -752,7 +754,7 @@ button.plug-tile:focus {
     width: 56pt;
     height: 14pt;
     border-radius: 3pt;
-    background: @accent;
+    background: @accent-border;
 }
 
 .notif-mini-dock {
@@ -831,7 +833,7 @@ button.plug-tile:focus {
     justify: between;
     padding: 8pt 10pt;
     gap: 10pt;
-    background: @sidebar-bg;
+    background: @view-bg;
     border: 1pt @border-subtle;
     border-radius: 5pt;
     cursor: pointer;
@@ -839,9 +841,11 @@ button.plug-tile:focus {
 
 .app-row:hover {
     background: @hover-tint;
+    border: 1pt @border-strong;
 }
 
-.app-row-selected {
+.app-row.app-row-selected,
+.app-row.app-row-selected:hover {
     background: @accent-bg;
     border: 1pt @accent-border;
 }
