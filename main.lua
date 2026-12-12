@@ -21,6 +21,8 @@ local dock_icon_size = 48
 local text_scale = 0
 local clock_24h = 1
 local dnd_enabled = 0
+local natural_scroll = 1
+local reduce_motion = 0
 
 -- Live hardware EDID display telemetry (synced from ui_sys_info)
 local disp_name = "Primary Display"
@@ -1396,6 +1398,32 @@ local function apply_dnd_ui(val)
     end
 end
 
+local function apply_natural_scroll_ui(val)
+    local enabled = (val == nil or val ~= 0)
+    if enabled then
+        natural_scroll = 1
+        ui_set_checked("sw-natural-scroll", true)
+        ui_set_text("natural-scroll-desc", "Scrolling moves the content, not the view")
+    else
+        natural_scroll = 0
+        ui_set_checked("sw-natural-scroll", false)
+        ui_set_text("natural-scroll-desc", "Traditional wheel direction")
+    end
+end
+
+local function apply_reduce_motion_ui(val)
+    local enabled = (val ~= nil and val ~= 0)
+    if enabled then
+        reduce_motion = 1
+        ui_set_checked("sw-reduce-motion", true)
+        ui_set_text("reduce-motion-desc", "Reduced motion active")
+    else
+        reduce_motion = 0
+        ui_set_checked("sw-reduce-motion", false)
+        ui_set_text("reduce-motion-desc", "Disable animations in the window manager and interface elements")
+    end
+end
+
 sync_appearance_from_desktop = function()
     is_syncing = true
     local info = ui_sys_info()
@@ -1451,7 +1479,7 @@ function on_appearance_changed(theme, accent, scale_q16)
     is_syncing = false
 end
 
-function on_prefs_changed(nl, hc, dh, ob, c24, dnd, ds, ts)
+function on_prefs_changed(nl, hc, dh, ob, c24, dnd, ds, ts, ns, rm)
     sync_appearance_from_desktop()
     is_syncing = true
     if ds ~= nil and ds >= 36 and ds <= 64 then
@@ -1461,6 +1489,12 @@ function on_prefs_changed(nl, hc, dh, ob, c24, dnd, ds, ts)
     end
     if ts ~= nil and ts >= 0 and ts <= 2 then
         apply_text_scale_ui(ts)
+    end
+    if ns ~= nil then
+        apply_natural_scroll_ui(ns)
+    end
+    if rm ~= nil then
+        apply_reduce_motion_ui(rm)
     end
     is_syncing = false
 end
@@ -1507,6 +1541,8 @@ end
 
 local function select_theme(t)
     if is_syncing then return end
+    if t ~= 1 then t = 0 end
+    if t == current_theme then return end
     apply_theme_ui(t)
     if current_theme == 1 then
         ui_show_toast("Switched to Dark style")
@@ -1532,6 +1568,7 @@ end
 
 local function select_accent(idx)
     if is_syncing then return end
+    if idx == current_accent then return end
     apply_accent_ui(idx)
     local name = accent_names[current_accent + 1] or "Blue"
     ui_set_appearance(-1, current_accent, 0)
@@ -1557,11 +1594,15 @@ function on_text_size_change(idx)
 end
 
 function on_reduce_motion_toggle(checked)
+    if is_syncing then return end
     if checked then
+        reduce_motion = 1
         ui_set_text("reduce-motion-desc", "Reduced motion active")
     else
+        reduce_motion = 0
         ui_set_text("reduce-motion-desc", "Disable animations in the window manager and interface elements")
     end
+    ui_set_prefs(-1, -1, -1, -1, -1, -1, -1, -1, -1, reduce_motion)
 end
 
 function on_always_scrollbars_toggle(checked)
@@ -1777,11 +1818,15 @@ function on_mouse_accel_change(idx)
 end
 
 function on_natural_scroll_toggle(checked)
+    if is_syncing then return end
     if checked then
+        natural_scroll = 1
         ui_set_text("natural-scroll-desc", "Scrolling moves the content, not the view")
     else
+        natural_scroll = 0
         ui_set_text("natural-scroll-desc", "Traditional wheel direction")
     end
+    ui_set_prefs(-1, -1, -1, -1, -1, -1, -1, -1, natural_scroll, -1)
 end
 
 function on_tap_click_toggle(checked)
@@ -2010,6 +2055,8 @@ function on_confirm_restore_defaults()
     apply_text_scale_ui(0)
     apply_clock_24h_ui(1)
     apply_dnd_ui(0)
+    apply_natural_scroll_ui(1)
+    apply_reduce_motion_ui(0)
     sound_power.volume = 75
     sound_power.muted = false
     sound_power.alert_sound = true
@@ -2021,7 +2068,7 @@ function on_confirm_restore_defaults()
     is_syncing = false
 
     ui_set_appearance(0, 0, 65536)
-    ui_set_prefs(0, 0, 1, -1, 1, 0, 48, 0)
+    ui_set_prefs(0, 0, 1, -1, 1, 0, 48, 0, 1, 0)
     if ui_set_font ~= nil then
         ui_set_font("")
         font_active_path = ""
