@@ -296,10 +296,16 @@ local refresh_users_pane
 
 local function open_plug(page_id, title)
     active_page = page_id
+    ui_focus(nil)
     ui_set_active("settings-stack", page_id)
     ui_set_text("hdr-title", title)
     ui_remove_class("back-btn", "hidden")
     ui_add_class("settings-search", "hidden")
+    if search_query ~= "" then
+        search_query = ""
+        ui_set_value("settings-search", "")
+        apply_search_filter("")
+    end
 end
 
 function on_back_home()
