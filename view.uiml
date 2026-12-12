@@ -306,7 +306,7 @@
                                     </box>
                                     <label id="dock-size-val" class="accent-label">48 pt</label>
                                 </box>
-                                <slider id="sl-dock-size" min="36" max="56" value="48" on-change="on_dock_size_change"/>
+                                <slider id="sl-dock-size" min="36" max="64" value="48" on-change="on_dock_size_change"/>
                             </box>
 
                             <box class="card">

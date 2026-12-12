@@ -531,15 +531,15 @@ function on_wp_tile_click(node_id)
     if w.target ~= nil and ui_set_wallpaper ~= nil then
         applied = ui_set_wallpaper(w.target)
     end
-    wp_active_id = w.id
-    wp_active_label = w.label
-    if w.id == "solid" then
-        wp_fill_label = "Solid accent backdrop"
-    else
-        wp_fill_label = wp_photo_fill_label
-    end
-    render_wallpaper_grid()
     if applied then
+        wp_active_id = w.id
+        wp_active_label = w.label
+        if w.id == "solid" then
+            wp_fill_label = "Solid accent backdrop"
+        else
+            wp_fill_label = wp_photo_fill_label
+        end
+        render_wallpaper_grid()
         ui_show_toast("Wallpaper applied: " .. w.label)
     else
         ui_show_toast("Could not load wallpaper: " .. w.label)
@@ -581,12 +581,14 @@ function on_wp_file_chosen(path)
     if ui_set_wallpaper ~= nil then
         applied = ui_set_wallpaper(path)
     end
-    wp_active_id = new_id
-    wp_active_label = nm
-    render_wallpaper_grid()
     if applied then
+        wp_active_id = new_id
+        wp_active_label = nm
+        wp_fill_label = wp_photo_fill_label
+        render_wallpaper_grid()
         ui_show_toast("Wallpaper applied: " .. nm)
     else
+        render_wallpaper_grid()
         ui_show_toast("Could not load wallpaper: " .. nm)
     end
 end
@@ -1399,7 +1401,7 @@ local function apply_dnd_ui(val)
 end
 
 local function apply_natural_scroll_ui(val)
-    local enabled = (val == nil or val ~= 0)
+    local enabled = (val == nil) or (val ~= false and val ~= 0)
     if enabled then
         natural_scroll = 1
         ui_set_checked("sw-natural-scroll", true)
@@ -1412,7 +1414,7 @@ local function apply_natural_scroll_ui(val)
 end
 
 local function apply_reduce_motion_ui(val)
-    local enabled = (val ~= nil and val ~= 0)
+    local enabled = (val ~= nil and val ~= false and val ~= 0)
     if enabled then
         reduce_motion = 1
         ui_set_checked("sw-reduce-motion", true)
@@ -1457,6 +1459,12 @@ sync_appearance_from_desktop = function()
         end
         if info.text_scale ~= nil and info.text_scale >= 0 and info.text_scale <= 2 then
             apply_text_scale_ui(info.text_scale)
+        end
+        if info.natural_scroll ~= nil then
+            apply_natural_scroll_ui(info.natural_scroll)
+        end
+        if info.reduce_motion ~= nil then
+            apply_reduce_motion_ui(info.reduce_motion)
         end
         apply_display_info(info)
     end
@@ -2057,6 +2065,9 @@ function on_confirm_restore_defaults()
     apply_dnd_ui(0)
     apply_natural_scroll_ui(1)
     apply_reduce_motion_ui(0)
+    ui_set_checked("sw-dim-wallpaper", false)
+    ui_remove_class("thumb-dark", "thumb-dark-dimmed")
+    ui_set_text("dim-wp-desc", "Subtly darken wallpaper backdrop while Dark style is active")
     sound_power.volume = 75
     sound_power.muted = false
     sound_power.alert_sound = true
@@ -2069,6 +2080,14 @@ function on_confirm_restore_defaults()
 
     ui_set_appearance(0, 0, 65536)
     ui_set_prefs(0, 0, 1, -1, 1, 0, 48, 0, 1, 0)
+    if ui_set_wallpaper ~= nil then
+        if ui_set_wallpaper("default:day") then
+            wp_active_id = "day"
+            wp_active_label = "Default Day"
+            wp_fill_label = wp_photo_fill_label
+            render_wallpaper_grid()
+        end
+    end
     if ui_set_font ~= nil then
         ui_set_font("")
         font_active_path = ""
