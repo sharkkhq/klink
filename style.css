@@ -899,3 +899,40 @@ button.plug-tile:focus {
     border-radius: 4pt;
     background: linear-gradient(horizontal, @accent-300, @accent-500);
 }
+
+/* ---- Users & Accounts Plug ---- */
+
+.user-avatar {
+    display: flex;
+    align: center;
+    justify: center;
+    width: 48pt;
+    height: 48pt;
+    border-radius: 24pt;
+    background: @accent-bg;
+    border: 1pt @accent-border;
+    shrink: 0;
+}
+
+.user-pill {
+    padding: 2pt 9pt;
+    border-radius: 10pt;
+    background: @accent-bg;
+    color: @accent-text;
+    border: 1pt @accent-border;
+    font-size: 11pt;
+    font-weight: semibold;
+    shrink: 0;
+}
+
+.user-acct-row {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: between;
+    padding: 7pt 10pt;
+    gap: 8pt;
+    background: @sidebar-bg;
+    border: 1pt @border-subtle;
+    border-radius: 5pt;
+}

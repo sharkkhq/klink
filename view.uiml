@@ -115,6 +115,13 @@
                                         <label class="plug-sub">12h / 24h panel clock</label>
                                     </box>
                                 </button>
+                                <button id="plug-users" class="plug-tile" tooltip="Manage user accounts, password, and screen lock" on-click="on_open_users">
+                                    <icon name="system-users" size="48"/>
+                                    <box class="plug-text">
+                                        <label class="plug-title">Users &amp; Accounts</label>
+                                        <label class="plug-sub">Accounts, password &amp; lock</label>
+                                    </box>
+                                </button>
                                 <button id="plug-system" class="plug-tile" tooltip="View Ruby OS, hardware specs, storage, and restore defaults" on-click="on_open_system">
                                     <icon name="computer" size="48"/>
                                     <box class="plug-text">
@@ -1188,6 +1195,86 @@
                     </box>
                 </box>
             </scroll-view>
+
+            <!-- ============================================================ -->
+            <!-- Plug 12: Users & Accounts                                    -->
+            <!-- ============================================================ -->
+            <box id="pane-users" class="grow-col">
+                <scroll-view class="page-scroll">
+                    <box class="page-clamp">
+                        <box class="card">
+                            <box class="row between">
+                                <box class="row spaced grow-col">
+                                    <box class="user-avatar">
+                                        <icon name="system-users" size="28"/>
+                                    </box>
+                                    <box class="tight grow-col">
+                                        <label id="user-display-name" class="title-2">Ruby User</label>
+                                        <label id="user-handle" class="caption">@default</label>
+                                    </box>
+                                </box>
+                                <button id="btn-lock-screen" class="btn-secondary" on-click="on_lock_screen">Lock Screen (Super+L)</button>
+                            </box>
+                            <box class="row spaced row-div">
+                                <label id="user-role-pill" class="user-pill">Administrator</label>
+                                <label id="user-pw-status" class="caption">Passwordless</label>
+                            </box>
+                        </box>
+
+                        <box class="card">
+                            <label class="title-3">Change Password</label>
+                            <box id="user-cur-pw-row" class="tight hidden">
+                                <label class="caption">Current Password</label>
+                                <text-field id="tf-user-cur-pw" placeholder="Current password" on-input="on_user_cur_pw_input"/>
+                            </box>
+                            <box class="row spaced">
+                                <box class="tight grow-col">
+                                    <label class="caption">New Password</label>
+                                    <text-field id="tf-user-new-pw" placeholder="New password (blank for none)" on-input="on_user_new_pw_input"/>
+                                </box>
+                                <box class="tight grow-col">
+                                    <label class="caption">Confirm Password</label>
+                                    <text-field id="tf-user-cfm-pw" placeholder="Confirm new password" on-input="on_user_cfm_pw_input" on-submit="on_user_update_pw"/>
+                                </box>
+                            </box>
+                            <box class="row between">
+                                <label id="user-pw-feedback" class="caption"/>
+                                <button id="btn-user-update-pw" class="suggested-action" on-click="on_user_update_pw">Update Password</button>
+                            </box>
+                        </box>
+
+                        <box id="user-admin-card" class="card">
+                            <label class="title-3">Accounts</label>
+                            <box id="user-accounts-list" class="tight"/>
+                            <label class="title-4-strong row-div">Add Account</label>
+                            <box class="row spaced">
+                                <box class="tight grow-col">
+                                    <label class="caption">Username</label>
+                                    <text-field id="tf-new-user-name" placeholder="lowercase, e.g. alice" on-input="on_new_user_name_input"/>
+                                </box>
+                                <box class="tight grow-col">
+                                    <label class="caption">Display Name</label>
+                                    <text-field id="tf-new-user-disp" placeholder="e.g. Alice" on-input="on_new_user_disp_input"/>
+                                </box>
+                            </box>
+                            <box class="row spaced">
+                                <box class="tight grow-col">
+                                    <label class="caption">Password</label>
+                                    <text-field id="tf-new-user-pw" placeholder="Optional initial password" on-input="on_new_user_pw_input" on-submit="on_user_create"/>
+                                </box>
+                                <box class="row spaced">
+                                    <label class="caption">Administrator</label>
+                                    <switch id="sw-new-user-admin" checked="false" on-toggle="on_new_user_admin_toggle"/>
+                                </box>
+                            </box>
+                            <box class="row between">
+                                <label id="user-create-feedback" class="caption"/>
+                                <button id="btn-user-create" class="suggested-action" on-click="on_user_create">Create Account</button>
+                            </box>
+                        </box>
+                    </box>
+                </scroll-view>
+            </box>
         </stack>
     </overlay>
 </window>

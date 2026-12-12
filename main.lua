@@ -156,6 +156,11 @@ local search_index = {
     { title = "Time Format (12-Hour / 24-Hour)", crumb = "Date & Time → Time Format", keywords = "clock format 12h 24h am pm hour wingull panel", icon = "preferences-system-time", page = "page-datetime", page_title = "Date & Time" },
     { title = "Show Date & Day of Week", crumb = "Date & Time → Panel Date & Calendar", keywords = "show date weekday week numbers panel top bar calendar", icon = "preferences-system-time", page = "page-datetime", page_title = "Date & Time" },
 
+    -- Plug 12: Users & Accounts
+    { title = "Users & Accounts", crumb = "System → Users & Accounts", keywords = "users accounts password lock screen login administrator standard profile", icon = "system-users", page = "pane-users", page_title = "Users & Accounts" },
+    { title = "Change Password & Screen Lock", crumb = "Users & Accounts → Change Password", keywords = "change password lock screen super+l security authentication argon2", icon = "system-users", page = "pane-users", page_title = "Users & Accounts" },
+    { title = "Add User Account", crumb = "Users & Accounts → Accounts", keywords = "add create user account administrator standard multi-user", icon = "system-users", page = "pane-users", page_title = "Users & Accounts" },
+
     -- Plug 9: System
     { title = "System & Operating System", crumb = "System → Operating System", keywords = "system about ruby emerald os version kernel updates", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-os", tabs_id = "system-tabs", tab_idx = 0 },
     { title = "Run Welcome Onboarding", crumb = "System → Operating System → System Actions", keywords = "onboarding welcome setup first run wizard", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-os", tabs_id = "system-tabs", tab_idx = 0 },
@@ -283,6 +288,7 @@ local refresh_fonts
 local refresh_notif_apps
 local apply_search_filter
 local sync_appearance_from_desktop
+local refresh_users_pane
 
 -- ============================================================================
 -- Navigation & Deep Search Engine
@@ -317,6 +323,8 @@ local function open_search_match(entry)
         refresh_notif_apps()
     elseif entry.page == "page-displays" then
         sync_appearance_from_desktop()
+    elseif entry.page == "pane-users" then
+        refresh_users_pane()
     end
 
     open_plug(entry.page, entry.page_title)
@@ -1147,6 +1155,151 @@ function on_open_datetime() open_plug("page-datetime", "Date & Time") end
 function on_open_system()
     refresh_sys_info()
     open_plug("page-system", "System")
+end
+
+-- ============================================================================
+-- Plug 12: Users & Accounts
+-- ============================================================================
+
+local user_cur_pw = ""
+local user_new_pw = ""
+local user_cfm_pw = ""
+local user_has_pw = false
+local new_user_name = ""
+local new_user_disp = ""
+local new_user_pw = ""
+local new_user_is_admin = false
+
+refresh_users_pane = function()
+    local info = users:info()
+    if info == nil then
+        ui_set_text("user-display-name", "Ruby User")
+        ui_set_text("user-handle", "@default")
+        ui_set_text("user-role-pill", "Standard")
+        ui_set_text("user-pw-status", "Passwordless")
+        user_has_pw = false
+        ui_add_class("user-cur-pw-row", "hidden")
+        ui_add_class("user-admin-card", "hidden")
+        return
+    end
+
+    local dname = (info.display_name and #info.display_name > 0) and info.display_name or info.name
+    local is_admin = (info.role == "admin")
+    user_has_pw = (info.has_password == true)
+
+    ui_set_text("user-display-name", dname)
+    ui_set_text("user-handle", "@" .. (info.name or "default"))
+    ui_set_text("user-role-pill", is_admin and "Administrator" or "Standard")
+    ui_set_text("user-pw-status", user_has_pw and "Password Protected" or "Passwordless")
+
+    if user_has_pw then
+        ui_remove_class("user-cur-pw-row", "hidden")
+    else
+        ui_add_class("user-cur-pw-row", "hidden")
+    end
+
+    if is_admin then
+        ui_remove_class("user-admin-card", "hidden")
+        ui_clear("user-accounts-list")
+        local list = users:list()
+        if list ~= nil then
+            for i = 1, #list do
+                local u = list[i]
+                local row = ui_add("user-accounts-list", { tag = "box", class = "user-acct-row" })
+                if row ~= nil then
+                    local left = ui_add(row, { tag = "box", class = "tight grow-col" })
+                    if left ~= nil then
+                        local dn = (u.display_name and #u.display_name > 0) and u.display_name or u.name
+                        ui_add(left, { tag = "label", class = "title-4-strong", text = dn .. " (@" .. (u.name or "") .. ")" })
+                        local pw_txt = u.has_password and "Password Protected" or "Passwordless"
+                        ui_add(left, { tag = "label", class = "caption", text = pw_txt })
+                    end
+                    local r_txt = (u.role == "admin") and "Administrator" or "Standard"
+                    ui_add(row, { tag = "label", class = "user-pill", text = r_txt })
+                end
+            end
+        end
+    else
+        ui_add_class("user-admin-card", "hidden")
+    end
+end
+
+function on_open_users()
+    ui_set_text("user-pw-feedback", "")
+    ui_set_text("user-create-feedback", "")
+    refresh_users_pane()
+    open_plug("pane-users", "Users & Accounts")
+end
+
+function on_lock_screen()
+    app:lock()
+end
+
+function on_user_cur_pw_input(val) user_cur_pw = val or "" end
+function on_user_new_pw_input(val) user_new_pw = val or "" end
+function on_user_cfm_pw_input(val) user_cfm_pw = val or "" end
+
+function on_user_update_pw()
+    if user_new_pw ~= user_cfm_pw then
+        ui_set_text("user-pw-feedback", "New passwords do not match.")
+        app:toast("New passwords do not match")
+        return
+    end
+    local old_v = user_has_pw and user_cur_pw or ""
+    local new_v = user_new_pw
+    local ok, err = users:set_password(old_v, new_v)
+    user_cur_pw = ""
+    user_new_pw = ""
+    user_cfm_pw = ""
+    ui_set_text("tf-user-cur-pw", "")
+    ui_set_text("tf-user-new-pw", "")
+    ui_set_text("tf-user-cfm-pw", "")
+    if ok then
+        local msg = (#new_v > 0) and "Password updated." or "Password cleared (passwordless)."
+        ui_set_text("user-pw-feedback", msg)
+        app:toast(msg)
+        refresh_users_pane()
+    else
+        local msg = "Password update failed (" .. tostring(err or "denied") .. ")."
+        ui_set_text("user-pw-feedback", msg)
+        app:toast(msg)
+    end
+end
+
+function on_new_user_name_input(val) new_user_name = val or "" end
+function on_new_user_disp_input(val) new_user_disp = val or "" end
+function on_new_user_pw_input(val)   new_user_pw = val or "" end
+function on_new_user_admin_toggle(checked)
+    new_user_is_admin = (checked == true or checked == 1 or checked == "true")
+end
+
+function on_user_create()
+    if #new_user_name == 0 or #new_user_disp == 0 then
+        ui_set_text("user-create-feedback", "Enter both username and display name.")
+        app:toast("Username and display name are required")
+        return
+    end
+    local role = new_user_is_admin and "admin" or "standard"
+    local ok, err = users:create(new_user_name, new_user_disp, role, new_user_pw)
+    local created_name = new_user_name
+    new_user_name = ""
+    new_user_disp = ""
+    new_user_pw = ""
+    new_user_is_admin = false
+    ui_set_text("tf-new-user-name", "")
+    ui_set_text("tf-new-user-disp", "")
+    ui_set_text("tf-new-user-pw", "")
+    ui_set_checked("sw-new-user-admin", false)
+    if ok then
+        local msg = "Created account @" .. created_name .. "."
+        ui_set_text("user-create-feedback", msg)
+        app:toast(msg)
+        refresh_users_pane()
+    else
+        local msg = "Could not create account (" .. tostring(err or "denied") .. ")."
+        ui_set_text("user-create-feedback", msg)
+        app:toast(msg)
+    end
 end
 
 -- ============================================================================
