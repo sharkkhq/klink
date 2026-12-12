@@ -1145,7 +1145,10 @@ function on_open_displays()
     sync_appearance_from_desktop()
     open_plug("page-displays", "Displays")
 end
-function on_open_keyboard() open_plug("page-keyboard", "Keyboard") end
+function on_open_keyboard()
+    open_plug("page-keyboard", "Keyboard")
+    render_keymap_pane()
+end
 function on_open_mouse()    open_plug("page-mouse", "Mouse & Touchpad") end
 function on_open_sound()    open_plug("pane-sound", "Sound") end
 function on_open_power()    open_plug("pane-power", "Power") end
@@ -1657,6 +1660,13 @@ function on_prefs_changed(nl, hc, dh, ob, c24, dnd, ds, ts, ns, rm)
     if rm ~= nil then
         apply_reduce_motion_ui(rm)
     end
+    if ui_get_keymap ~= nil then
+        local km = ui_get_keymap()
+        if km ~= nil and km ~= active_keymap then
+            active_keymap = km
+            render_keymap_pane()
+        end
+    end
     is_syncing = false
 end
 
@@ -1913,6 +1923,108 @@ end
 -- ============================================================================
 -- Plug 3: Keyboard Handlers
 -- ============================================================================
+
+local keymap_catalog = {
+    { id = 0, code = "US", name = "English (US)", desc = "ANSI QWERTY" },
+    { id = 1, code = "UK", name = "English (UK)", desc = "ISO QWERTY (£, € via AltGr+4)" },
+    { id = 2, code = "DE", name = "Deutsch (DE)", desc = "QWERTZ (ä, ö, ü, ß, AltGr + dead keys)" },
+    { id = 3, code = "FR", name = "Français (FR)", desc = "AZERTY (é, è, ç, à, ù, AltGr + dead keys)" },
+    { id = 4, code = "ES", name = "Español (ES)", desc = "QWERTY-ES (ñ, ¡, ¿, AltGr + dead keys)" },
+    { id = 5, code = "DV", name = "Dvorak", desc = "US Dvorak ergonomic layout" },
+    { id = 6, code = "CM", name = "Colemak", desc = "Colemak ergonomic layout" },
+}
+active_keymap = 0
+
+function render_keymap_pane()
+    if ui_get_keymap ~= nil then
+        local live_km = ui_get_keymap()
+        if live_km ~= nil and live_km >= 0 and live_km <= 6 then
+            active_keymap = live_km
+        end
+    end
+    local cur = keymap_catalog[active_keymap + 1] or keymap_catalog[1]
+    ui_clear("kbtab-layout")
+
+    local summary = ui_add("kbtab-layout", { tag = "box", class = "card" })
+    if summary ~= nil then
+        local top = ui_add(summary, { tag = "box", class = "row between" })
+        if top ~= nil then
+            local left = ui_add(top, { tag = "box", class = "row spaced grow-col" })
+            if left ~= nil then
+                ui_add(left, { tag = "icon", icon = "preferences-desktop-keyboard", size = 32 })
+                local info = ui_add(left, { tag = "box", class = "tight grow-col" })
+                if info ~= nil then
+                    ui_add(info, { tag = "label", class = "title-3", text = cur.name })
+                    ui_add(info, { tag = "label", class = "caption", text = "Active Porygon HID seat keymap — " .. cur.desc })
+                end
+            end
+            ui_add(top, { tag = "label", class = "status-pill-ok", text = cur.code })
+        end
+        local r1 = ui_add(summary, { tag = "box", class = "row between row-div" })
+        if r1 ~= nil then
+            ui_add(r1, { tag = "label", class = "dim-label", text = "Switch layout" })
+            ui_add(r1, { tag = "label", text = "Super + Shift + Space" })
+        end
+        local r2 = ui_add(summary, { tag = "box", class = "row between" })
+        if r2 ~= nil then
+            ui_add(r2, { tag = "label", class = "dim-label", text = "Dead keys & AltGr" })
+            ui_add(r2, { tag = "label", text = "Enabled (Right Alt = AltGr)" })
+        end
+        local r3 = ui_add(summary, { tag = "box", class = "row between" })
+        if r3 ~= nil then
+            ui_add(r3, { tag = "label", class = "dim-label", text = "Super key behavior" })
+            ui_add(r3, { tag = "label", text = "Applications Menu" })
+        end
+    end
+
+    local list_card = ui_add("kbtab-layout", { tag = "box", class = "card" })
+    if list_card ~= nil then
+        ui_add(list_card, { tag = "label", class = "title-4-strong", text = "Keyboard Layouts" })
+        for i = 1, #keymap_catalog do
+            local item = keymap_catalog[i]
+            local is_act = (item.id == active_keymap)
+            local row_cls = "font-row"
+            if is_act then row_cls = "font-row font-row-active" end
+            local row = ui_add(list_card, {
+                tag = "box",
+                id = "km-" .. tostring(item.id),
+                class = row_cls,
+                on_click = "on_keymap_item_click"
+            })
+            if row ~= nil then
+                local info = ui_add(row, { tag = "box", class = "tight grow-col" })
+                if info ~= nil then
+                    ui_add(info, { tag = "label", class = "title-4-strong", text = item.name })
+                    ui_add(info, { tag = "label", class = "caption", text = item.desc })
+                end
+                local badge_cls = "preview-pill"
+                local badge_txt = item.code
+                if is_act then
+                    badge_cls = "perm-badge-elevated"
+                    badge_txt = "Active"
+                end
+                ui_add(row, { tag = "label", class = badge_cls, text = badge_txt })
+            end
+        end
+    end
+
+    local test_card = ui_add("kbtab-layout", { tag = "box", class = "card" })
+    if test_card ~= nil then
+        ui_add(test_card, { tag = "label", class = "title-4-strong", text = "Test Keyboard Layout" })
+        ui_add(test_card, { tag = "text-field", id = "kb-layout-test", placeholder = "Type to test your layout…" })
+    end
+end
+
+function on_keymap_item_click(node_id)
+    if type(node_id) ~= "string" then return end
+    local id_num = tonumber(string.sub(node_id, 4))
+    if id_num == nil or id_num < 0 or id_num > 6 then return end
+    active_keymap = id_num
+    if ui_set_keymap ~= nil then
+        ui_set_keymap(id_num)
+    end
+    render_keymap_pane()
+end
 
 function on_key_repeat_toggle(checked)
     ui_set_disabled("sl-repeat-delay", not checked)
@@ -2280,3 +2392,4 @@ end
 sync_appearance_from_desktop()
 refresh_active_font_info()
 refresh_sys_info()
+render_keymap_pane()
