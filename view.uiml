@@ -152,110 +152,12 @@
                                 <label class="caption">Apps may follow these preferences, but can choose their own accents or style.</label>
                                 <box class="row style-cards">
                                     <box id="card-light" class="style-card style-card-active clickable" on-click="on_style_light">
-                                        <box id="thumb-light" class="thumb thumb-light">
-                                            <box class="mini-topbar mini-topbar-light">
-                                                <box class="mini-bar-pill mini-bar-pill-light"/>
-                                                <box class="mini-bar-pill-mid mini-bar-pill-light"/>
-                                                <box class="row mini-bar-dots">
-                                                    <box class="mini-dot mini-dot-light"/>
-                                                    <box class="mini-dot mini-dot-light"/>
-                                                    <box class="mini-dot mini-dot-light"/>
-                                                </box>
-                                            </box>
-                                            <box class="thumb-stage">
-                                                <box class="thumb-win-back thumb-win-back-light"/>
-                                                <box class="thumb-win-front thumb-win-light">
-                                                    <box class="mini-hdr mini-hdr-light">
-                                                        <box class="mini-win-dot mini-win-dot-light"/>
-                                                        <box class="mini-hdr-title mini-hdr-title-light"/>
-                                                        <box class="mini-win-dot mini-win-dot-light"/>
-                                                    </box>
-                                                    <box class="mini-win-split">
-                                                        <box class="mini-side mini-side-light">
-                                                            <box class="mini-side-act">
-                                                                <box class="mini-side-act-bar"/>
-                                                            </box>
-                                                            <box class="mini-side-row mini-side-row-light"/>
-                                                            <box class="mini-side-row mini-side-row-light"/>
-                                                        </box>
-                                                        <box class="mini-win-main">
-                                                            <box class="mini-line mini-line-light"/>
-                                                            <box class="mini-line-sm mini-line-light"/>
-                                                            <box class="mini-ctrl-row">
-                                                                <box class="mini-sw">
-                                                                    <box class="mini-sw-knob"/>
-                                                                </box>
-                                                                <box class="mini-btn-accent"/>
-                                                            </box>
-                                                        </box>
-                                                    </box>
-                                                </box>
-                                            </box>
-                                            <box class="mini-dock mini-dock-light">
-                                                <box class="mini-ic mini-ic-blue"/>
-                                                <box class="mini-ic mini-ic-orange"/>
-                                                <box class="mini-ic-col">
-                                                    <box class="mini-ic mini-ic-green"/>
-                                                    <box class="mini-run-dot"/>
-                                                </box>
-                                                <box class="mini-ic mini-ic-purple"/>
-                                                <box class="mini-ic mini-ic-red"/>
-                                            </box>
-                                        </box>
+                                        <canvas id="thumb-light-cv" class="style-preview-cv"/>
                                         <label class="style-card-title centered">Light</label>
                                     </box>
 
                                     <box id="card-dark" class="style-card clickable" on-click="on_style_dark">
-                                        <box id="thumb-dark" class="thumb thumb-dark">
-                                            <box class="mini-topbar mini-topbar-dark">
-                                                <box class="mini-bar-pill mini-bar-pill-dark"/>
-                                                <box class="mini-bar-pill-mid mini-bar-pill-dark"/>
-                                                <box class="row mini-bar-dots">
-                                                    <box class="mini-dot mini-dot-dark"/>
-                                                    <box class="mini-dot mini-dot-dark"/>
-                                                    <box class="mini-dot mini-dot-dark"/>
-                                                </box>
-                                            </box>
-                                            <box class="thumb-stage">
-                                                <box class="thumb-win-back thumb-win-back-dark"/>
-                                                <box class="thumb-win-front thumb-win-dark">
-                                                    <box class="mini-hdr mini-hdr-dark">
-                                                        <box class="mini-win-dot mini-win-dot-dark"/>
-                                                        <box class="mini-hdr-title mini-hdr-title-dark"/>
-                                                        <box class="mini-win-dot mini-win-dot-dark"/>
-                                                    </box>
-                                                    <box class="mini-win-split">
-                                                        <box class="mini-side mini-side-dark">
-                                                            <box class="mini-side-act">
-                                                                <box class="mini-side-act-bar"/>
-                                                            </box>
-                                                            <box class="mini-side-row mini-side-row-dark"/>
-                                                            <box class="mini-side-row mini-side-row-dark"/>
-                                                        </box>
-                                                        <box class="mini-win-main">
-                                                            <box class="mini-line mini-line-dark"/>
-                                                            <box class="mini-line-sm mini-line-dark"/>
-                                                            <box class="mini-ctrl-row">
-                                                                <box class="mini-sw">
-                                                                    <box class="mini-sw-knob"/>
-                                                                </box>
-                                                                <box class="mini-btn-accent"/>
-                                                            </box>
-                                                        </box>
-                                                    </box>
-                                                </box>
-                                            </box>
-                                            <box class="mini-dock mini-dock-dark">
-                                                <box class="mini-ic mini-ic-blue"/>
-                                                <box class="mini-ic mini-ic-orange"/>
-                                                <box class="mini-ic-col">
-                                                    <box class="mini-ic mini-ic-green"/>
-                                                    <box class="mini-run-dot"/>
-                                                </box>
-                                                <box class="mini-ic mini-ic-purple"/>
-                                                <box class="mini-ic mini-ic-red"/>
-                                            </box>
-                                        </box>
+                                        <canvas id="thumb-dark-cv" class="style-preview-cv"/>
                                         <label class="style-card-title centered">Dark</label>
                                     </box>
                                 </box>
@@ -392,61 +294,7 @@
                         <!-- Desktop Tab 1: Wallpaper -->
                         <box id="dtab-wallpaper" class="tab-pane">
                             <box class="card">
-                                <box class="wp-hero-stage">
-                                    <overlay class="wp-hero-overlay">
-                                        <box id="wp-hero-bg" class="wp-hero-bg wp-matte-light"/>
-                                        <vector id="wp-hero-media" class="wp-hero-media hidden"/>
-                                        <box id="wp-hero-dim" class="wp-hero-dim hidden"/>
-                                        <box class="wp-hero-chrome">
-                                            <box id="wp-hero-bar" class="mini-topbar mini-topbar-light">
-                                                <label id="wp-hero-bar-apps" class="mini-bar-txt mini-bar-txt-light">Applications</label>
-                                                <label id="wp-hero-bar-time" class="mini-bar-txt mini-bar-txt-light">14:30</label>
-                                                <box class="row mini-bar-dots">
-                                                    <box class="mini-dot mini-dot-light"/>
-                                                    <box class="mini-dot mini-dot-light"/>
-                                                    <box class="mini-dot mini-dot-light"/>
-                                                </box>
-                                            </box>
-                                            <box class="wp-hero-mid">
-                                                <box id="wp-hero-win" class="wp-hero-win thumb-win-light">
-                                                    <box id="wp-hero-win-hdr" class="mini-hdr mini-hdr-light">
-                                                        <box class="mini-win-dot mini-win-dot-light"/>
-                                                        <box class="mini-hdr-title mini-hdr-title-light"/>
-                                                        <box class="mini-win-dot mini-win-dot-light"/>
-                                                    </box>
-                                                    <box class="mini-win-split">
-                                                        <box id="wp-hero-win-side" class="mini-side mini-side-light">
-                                                            <box class="mini-side-act">
-                                                                <box class="mini-side-act-bar"/>
-                                                            </box>
-                                                            <box class="mini-side-row mini-side-row-light"/>
-                                                            <box class="mini-side-row mini-side-row-light"/>
-                                                        </box>
-                                                        <box class="mini-win-main">
-                                                            <box class="mini-line mini-line-light"/>
-                                                            <box class="mini-line-sm mini-line-light"/>
-                                                            <box class="mini-ctrl-row">
-                                                                <box class="mini-btn-accent"/>
-                                                            </box>
-                                                        </box>
-                                                    </box>
-                                                </box>
-                                            </box>
-                                            <box class="mini-dock-wrap">
-                                                <box id="wp-hero-dock" class="mini-dock mini-dock-light">
-                                                    <box class="mini-ic mini-ic-blue"/>
-                                                    <box class="mini-ic mini-ic-orange"/>
-                                                    <box class="mini-ic-col">
-                                                        <box class="mini-ic mini-ic-green"/>
-                                                        <box class="mini-run-dot"/>
-                                                    </box>
-                                                    <box class="mini-ic mini-ic-purple"/>
-                                                    <box class="mini-ic mini-ic-red"/>
-                                                </box>
-                                            </box>
-                                        </box>
-                                    </overlay>
-                                </box>
+                                <canvas id="wp-hero-cv" class="wp-hero-cv"/>
 
                                 <box class="row between wp-hero-meta-row">
                                     <box class="tight grow-col">
@@ -459,15 +307,51 @@
                                 <box class="tight row-div">
                                     <label class="caption">Solid Colors</label>
                                     <box id="wp-solid-row" class="row wp-solid-row">
-                                        <box id="wp-solid-0" class="wp-solid-swatch wp-solid-accent clickable" tooltip="Accent" on-click="on_wp_solid_0"/>
-                                        <box id="wp-solid-1" class="wp-solid-swatch wp-solid-slate clickable" tooltip="Slate (#1E2430)" on-click="on_wp_solid_1"/>
-                                        <box id="wp-solid-2" class="wp-solid-swatch wp-solid-midnight clickable" tooltip="Midnight (#121826)" on-click="on_wp_solid_2"/>
-                                        <box id="wp-solid-3" class="wp-solid-swatch wp-solid-ocean clickable" tooltip="Ocean (#1B4965)" on-click="on_wp_solid_3"/>
-                                        <box id="wp-solid-4" class="wp-solid-swatch wp-solid-forest clickable" tooltip="Forest (#1E3A2F)" on-click="on_wp_solid_4"/>
-                                        <box id="wp-solid-5" class="wp-solid-swatch wp-solid-plum clickable" tooltip="Plum (#3B234A)" on-click="on_wp_solid_5"/>
-                                        <box id="wp-solid-6" class="wp-solid-swatch wp-solid-terracotta clickable" tooltip="Terracotta (#7C3A2D)" on-click="on_wp_solid_6"/>
-                                        <box id="wp-solid-7" class="wp-solid-swatch wp-solid-sand clickable" tooltip="Sand (#C8B8A2)" on-click="on_wp_solid_7"/>
-                                        <box id="wp-solid-8" class="wp-solid-swatch wp-solid-mist clickable" tooltip="Mist (#94A3B8)" on-click="on_wp_solid_8"/>
+                                        <box id="wp-solid-ring-0" class="wp-solid-ring clickable" tooltip="Accent" on-click="on_wp_solid_0">
+                                            <box id="wp-solid-0" class="wp-solid-swatch wp-solid-accent">
+                                                <icon id="wp-solid-chk-0" name="object-select-symbolic" size="12" class="wp-solid-chk hidden"/>
+                                            </box>
+                                        </box>
+                                        <box id="wp-solid-ring-1" class="wp-solid-ring clickable" tooltip="Slate (#1E2430)" on-click="on_wp_solid_1">
+                                            <box id="wp-solid-1" class="wp-solid-swatch wp-solid-slate">
+                                                <icon id="wp-solid-chk-1" name="object-select-symbolic" size="12" class="wp-solid-chk hidden"/>
+                                            </box>
+                                        </box>
+                                        <box id="wp-solid-ring-2" class="wp-solid-ring clickable" tooltip="Midnight (#121826)" on-click="on_wp_solid_2">
+                                            <box id="wp-solid-2" class="wp-solid-swatch wp-solid-midnight">
+                                                <icon id="wp-solid-chk-2" name="object-select-symbolic" size="12" class="wp-solid-chk hidden"/>
+                                            </box>
+                                        </box>
+                                        <box id="wp-solid-ring-3" class="wp-solid-ring clickable" tooltip="Ocean (#1B4965)" on-click="on_wp_solid_3">
+                                            <box id="wp-solid-3" class="wp-solid-swatch wp-solid-ocean">
+                                                <icon id="wp-solid-chk-3" name="object-select-symbolic" size="12" class="wp-solid-chk hidden"/>
+                                            </box>
+                                        </box>
+                                        <box id="wp-solid-ring-4" class="wp-solid-ring clickable" tooltip="Forest (#1E3A2F)" on-click="on_wp_solid_4">
+                                            <box id="wp-solid-4" class="wp-solid-swatch wp-solid-forest">
+                                                <icon id="wp-solid-chk-4" name="object-select-symbolic" size="12" class="wp-solid-chk hidden"/>
+                                            </box>
+                                        </box>
+                                        <box id="wp-solid-ring-5" class="wp-solid-ring clickable" tooltip="Plum (#3B234A)" on-click="on_wp_solid_5">
+                                            <box id="wp-solid-5" class="wp-solid-swatch wp-solid-plum">
+                                                <icon id="wp-solid-chk-5" name="object-select-symbolic" size="12" class="wp-solid-chk hidden"/>
+                                            </box>
+                                        </box>
+                                        <box id="wp-solid-ring-6" class="wp-solid-ring clickable" tooltip="Terracotta (#7C3A2D)" on-click="on_wp_solid_6">
+                                            <box id="wp-solid-6" class="wp-solid-swatch wp-solid-terracotta">
+                                                <icon id="wp-solid-chk-6" name="object-select-symbolic" size="12" class="wp-solid-chk hidden"/>
+                                            </box>
+                                        </box>
+                                        <box id="wp-solid-ring-7" class="wp-solid-ring clickable" tooltip="Sand (#C8B8A2)" on-click="on_wp_solid_7">
+                                            <box id="wp-solid-7" class="wp-solid-swatch wp-solid-sand">
+                                                <icon id="wp-solid-chk-7" name="object-select-symbolic" size="12" class="wp-solid-chk wp-solid-chk-dark hidden"/>
+                                            </box>
+                                        </box>
+                                        <box id="wp-solid-ring-8" class="wp-solid-ring clickable" tooltip="Mist (#94A3B8)" on-click="on_wp_solid_8">
+                                            <box id="wp-solid-8" class="wp-solid-swatch wp-solid-mist">
+                                                <icon id="wp-solid-chk-8" name="object-select-symbolic" size="12" class="wp-solid-chk hidden"/>
+                                            </box>
+                                        </box>
                                     </box>
                                 </box>
                             </box>
@@ -491,41 +375,7 @@
                         <!-- Desktop Tab 2: Dock & Panel -->
                         <box id="dtab-dock" class="tab-pane">
                             <box class="card">
-                                <box class="dock-preview-stage">
-                                    <box id="dock-prev-topbar" class="dock-prev-bar dock-prev-bar-trans">
-                                        <label class="mini-bar-txt mini-bar-txt-dark">Applications</label>
-                                        <label class="mini-bar-txt mini-bar-txt-dark">14:30</label>
-                                        <box class="row mini-bar-dots">
-                                            <box class="mini-dot mini-dot-dark"/>
-                                            <box class="mini-dot mini-dot-dark"/>
-                                            <box class="mini-dot mini-dot-dark"/>
-                                        </box>
-                                    </box>
-                                    <box class="dock-prev-mid">
-                                        <box id="dock-prev-win" class="dock-prev-win dock-prev-win-tall">
-                                            <box class="mini-hdr mini-hdr-light">
-                                                <box class="mini-win-dot mini-win-dot-light"/>
-                                                <box class="mini-hdr-title mini-hdr-title-light"/>
-                                                <box class="mini-win-dot mini-win-dot-light"/>
-                                            </box>
-                                            <box class="dock-prev-win-body">
-                                                <box class="mini-line mini-line-light"/>
-                                                <box class="mini-line-sm mini-line-light"/>
-                                            </box>
-                                        </box>
-                                    </box>
-                                    <box class="dock-prev-bottom">
-                                        <label id="dock-prev-hide-cap" class="dock-prev-hide-cap">Auto-hides</label>
-                                        <box id="dock-prev-dock" class="dock-prev-dock dock-prev-dock-hidden">
-                                            <box id="dock-prev-ws" class="dock-prev-icon dock-prev-ws dock-sz-md"/>
-                                            <box id="dock-prev-ic-1" class="dock-prev-icon mini-ic-blue dock-sz-md"/>
-                                            <box id="dock-prev-ic-2" class="dock-prev-icon mini-ic-orange dock-sz-md"/>
-                                            <box id="dock-prev-ic-3" class="dock-prev-icon mini-ic-green dock-sz-md"/>
-                                            <box id="dock-prev-ic-4" class="dock-prev-icon mini-ic-purple dock-sz-md"/>
-                                            <box id="dock-prev-ic-5" class="dock-prev-icon mini-ic-red dock-sz-md"/>
-                                        </box>
-                                    </box>
-                                </box>
+                                <canvas id="dock-preview-cv" class="dock-preview-cv"/>
                             </box>
 
                             <box class="card">
@@ -580,63 +430,37 @@
                             <box class="card">
                                 <label class="title-3">When the Pointer Enters a Display Corner</label>
                                 <label class="caption">Choose what happens when you move the pointer to a screen corner</label>
-                                <box class="hc-monitor-wrap">
-                                    <box class="hc-bezel">
-                                        <box id="hc-screen" class="hc-screen hc-screen-disabled">
-                                            <box class="mini-topbar mini-topbar-dark">
-                                                <box class="mini-bar-pill mini-bar-pill-dark"/>
-                                                <box class="mini-bar-pill-mid mini-bar-pill-dark"/>
-                                                <box class="row mini-bar-dots">
-                                                    <box class="mini-dot mini-dot-dark"/>
-                                                    <box class="mini-dot mini-dot-dark"/>
-                                                </box>
-                                            </box>
-                                            <box class="hc-grid-pad">
-                                                <grid columns="2" gap="8">
-                                                    <box id="hc-card-tl" class="hc-corner-card">
-                                                        <box class="row between">
-                                                            <box id="hc-pip-tl" class="hc-pip"/>
-                                                            <label class="hc-corner-pos">Top Left</label>
-                                                        </box>
-                                                        <button id="hc-tl" class="corner-btn" on-click="on_hc_tl">Do Nothing</button>
-                                                    </box>
-                                                    <box id="hc-card-tr" class="hc-corner-card">
-                                                        <box class="row between">
-                                                            <label class="hc-corner-pos">Top Right</label>
-                                                            <box id="hc-pip-tr" class="hc-pip"/>
-                                                        </box>
-                                                        <button id="hc-tr" class="corner-btn" on-click="on_hc_tr">Do Nothing</button>
-                                                    </box>
-                                                    <box id="hc-card-bl" class="hc-corner-card">
-                                                        <button id="hc-bl" class="corner-btn" on-click="on_hc_bl">Multitasking View</button>
-                                                        <box class="row between">
-                                                            <box id="hc-pip-bl" class="hc-pip"/>
-                                                            <label class="hc-corner-pos">Bottom Left</label>
-                                                        </box>
-                                                    </box>
-                                                    <box id="hc-card-br" class="hc-corner-card">
-                                                        <button id="hc-br" class="corner-btn" on-click="on_hc_br">Do Nothing</button>
-                                                        <box class="row between">
-                                                            <label class="hc-corner-pos">Bottom Right</label>
-                                                            <box id="hc-pip-br" class="hc-pip"/>
-                                                        </box>
-                                                    </box>
-                                                </grid>
-                                            </box>
-                                            <box class="mini-dock-wrap">
-                                                <box class="mini-dock mini-dock-dark">
-                                                    <box class="mini-ic mini-ic-blue"/>
-                                                    <box class="mini-ic mini-ic-orange"/>
-                                                    <box class="mini-ic mini-ic-green"/>
-                                                    <box class="mini-ic mini-ic-purple"/>
-                                                    <box class="mini-ic mini-ic-red"/>
-                                                </box>
-                                            </box>
+                                <canvas id="hc-preview-cv" class="hc-preview-cv"/>
+                                <grid columns="2" gap="10">
+                                    <box id="hc-card-tl" class="hc-corner-card">
+                                        <box class="row between">
+                                            <box id="hc-pip-tl" class="hc-pip"/>
+                                            <label class="hc-corner-pos">Top Left</label>
+                                        </box>
+                                        <button id="hc-tl" class="corner-btn" on-click="on_hc_tl">Do Nothing</button>
+                                    </box>
+                                    <box id="hc-card-tr" class="hc-corner-card">
+                                        <box class="row between">
+                                            <label class="hc-corner-pos">Top Right</label>
+                                            <box id="hc-pip-tr" class="hc-pip"/>
+                                        </box>
+                                        <button id="hc-tr" class="corner-btn" on-click="on_hc_tr">Do Nothing</button>
+                                    </box>
+                                    <box id="hc-card-bl" class="hc-corner-card">
+                                        <button id="hc-bl" class="corner-btn" on-click="on_hc_bl">Multitasking View</button>
+                                        <box class="row between">
+                                            <box id="hc-pip-bl" class="hc-pip"/>
+                                            <label class="hc-corner-pos">Bottom Left</label>
                                         </box>
                                     </box>
-                                    <box class="hc-stand-neck"/>
-                                    <box class="hc-stand-base"/>
-                                </box>
+                                    <box id="hc-card-br" class="hc-corner-card">
+                                        <button id="hc-br" class="corner-btn" on-click="on_hc_br">Do Nothing</button>
+                                        <box class="row between">
+                                            <label class="hc-corner-pos">Bottom Right</label>
+                                            <box id="hc-pip-br" class="hc-pip"/>
+                                        </box>
+                                    </box>
+                                </grid>
                             </box>
                         </box>
                     </stack>
@@ -655,40 +479,13 @@
                     <stack id="displays-stack" active="disptab-displays">
                         <box id="disptab-displays" class="tab-pane">
                             <box class="card display-canvas">
-                                <box class="hc-monitor-wrap">
-                                    <box class="disp-bezel">
-                                        <box class="monitor-blue-card">
-                                            <box class="row between">
-                                                <box class="row tight">
-                                                    <icon name="starred-symbolic" size="14"/>
-                                                    <label id="disp-monitor-title" class="monitor-badge-text">Primary Display</label>
-                                                </box>
-                                                <label class="monitor-badge-text">Display 1</label>
-                                            </box>
-                                            <box class="monitor-center">
-                                                <box id="disp-prev-win" class="disp-prev-win disp-scale-100">
-                                                    <box class="mini-hdr mini-hdr-light">
-                                                        <box class="mini-win-dot mini-win-dot-light"/>
-                                                        <label id="disp-prev-win-title" class="disp-prev-title disp-scale-100">Primary Display</label>
-                                                        <box class="mini-win-dot mini-win-dot-light"/>
-                                                    </box>
-                                                    <box class="disp-prev-body">
-                                                        <label id="disp-monitor-scale" class="monitor-blue-sub centered">Scale 100%</label>
-                                                    </box>
-                                                </box>
-                                            </box>
-                                            <box class="mini-dock-wrap">
-                                                <box id="disp-prev-dock" class="disp-prev-dock disp-scale-100">
-                                                    <box class="mini-ic mini-ic-blue"/>
-                                                    <box class="mini-ic mini-ic-orange"/>
-                                                    <box class="mini-ic mini-ic-green"/>
-                                                    <box class="mini-ic mini-ic-purple"/>
-                                                </box>
-                                            </box>
-                                        </box>
+                                <canvas id="disp-preview-cv" class="disp-preview-cv"/>
+                                <box class="row between disp-caption-row">
+                                    <box class="row tight">
+                                        <icon name="starred-symbolic" size="14"/>
+                                        <label id="disp-monitor-title" class="title-4-strong">Primary Display · Display 1</label>
                                     </box>
-                                    <box class="hc-stand-neck"/>
-                                    <box class="hc-stand-base"/>
+                                    <label id="disp-monitor-scale" class="caption">Scale 100%</label>
                                 </box>
                             </box>
 
@@ -723,40 +520,7 @@
                                     </box>
                                     <switch id="sw-night-light" checked="false" on-toggle="on_night_light_toggle"/>
                                 </box>
-                                <box id="nl-prev-stage" class="nl-preview-stage nl-off">
-                                    <box class="mini-topbar mini-topbar-dark">
-                                        <label class="mini-bar-txt mini-bar-txt-dark">Applications</label>
-                                        <label id="nl-prev-badge" class="nl-prev-badge">Daylight · 6500 K</label>
-                                        <box class="row mini-bar-dots">
-                                            <box class="mini-dot mini-dot-dark"/>
-                                            <box class="mini-dot mini-dot-dark"/>
-                                        </box>
-                                    </box>
-                                    <box class="nl-prev-mid">
-                                        <box id="nl-prev-win" class="nl-prev-win nl-off">
-                                            <box class="mini-hdr mini-hdr-light">
-                                                <box class="mini-win-dot mini-win-dot-light"/>
-                                                <box class="mini-hdr-title mini-hdr-title-light"/>
-                                                <box class="mini-win-dot mini-win-dot-light"/>
-                                            </box>
-                                            <box class="nl-prev-win-body">
-                                                <box class="mini-line mini-line-light"/>
-                                                <box class="mini-line-sm mini-line-light"/>
-                                                <box class="mini-ctrl-row">
-                                                    <box class="mini-btn-accent"/>
-                                                </box>
-                                            </box>
-                                        </box>
-                                    </box>
-                                    <box class="mini-dock-wrap">
-                                        <box class="mini-dock mini-dock-dark">
-                                            <box class="mini-ic mini-ic-blue"/>
-                                            <box class="mini-ic mini-ic-orange"/>
-                                            <box class="mini-ic mini-ic-green"/>
-                                            <box class="mini-ic mini-ic-purple"/>
-                                        </box>
-                                    </box>
-                                </box>
+                                <canvas id="nl-preview-cv" class="nl-preview-cv"/>
                                 <box class="row between row-div">
                                     <label class="title-4-strong">Color Temperature</label>
                                     <label id="night-warmth-val" class="accent-label">50% (4000 K)</label>

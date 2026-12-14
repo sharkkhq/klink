@@ -53,19 +53,21 @@ local wp_media_loaded = false
 local wp_loaded_slots = {}
 
 local wp_solids = {
-    { name = "Accent",     spec = "default:solid",  cls = "wp-solid-accent",     hex = "Accent" },
-    { name = "Slate",      spec = "solid:#1E2430",  cls = "wp-solid-slate",      hex = "#1E2430" },
-    { name = "Midnight",   spec = "solid:#121826",  cls = "wp-solid-midnight",   hex = "#121826" },
-    { name = "Ocean",      spec = "solid:#1B4965",  cls = "wp-solid-ocean",      hex = "#1B4965" },
-    { name = "Forest",     spec = "solid:#1E3A2F",  cls = "wp-solid-forest",     hex = "#1E3A2F" },
-    { name = "Plum",       spec = "solid:#3B234A",  cls = "wp-solid-plum",       hex = "#3B234A" },
-    { name = "Terracotta", spec = "solid:#7C3A2D",  cls = "wp-solid-terracotta", hex = "#7C3A2D" },
-    { name = "Sand",       spec = "solid:#C8B8A2",  cls = "wp-solid-sand",       hex = "#C8B8A2" },
-    { name = "Mist",       spec = "solid:#94A3B8",  cls = "wp-solid-mist",       hex = "#94A3B8" }
+    { name = "Accent",     spec = "default:solid",  cls = "wp-solid-accent",     hex = "Accent",  argb = 0 },
+    { name = "Slate",      spec = "solid:#1E2430",  cls = "wp-solid-slate",      hex = "#1E2430", argb = 0xFF1E2430 },
+    { name = "Midnight",   spec = "solid:#121826",  cls = "wp-solid-midnight",   hex = "#121826", argb = 0xFF121826 },
+    { name = "Ocean",      spec = "solid:#1B4965",  cls = "wp-solid-ocean",      hex = "#1B4965", argb = 0xFF1B4965 },
+    { name = "Forest",     spec = "solid:#1E3A2F",  cls = "wp-solid-forest",     hex = "#1E3A2F", argb = 0xFF1E3A2F },
+    { name = "Plum",       spec = "solid:#3B234A",  cls = "wp-solid-plum",       hex = "#3B234A", argb = 0xFF3B234A },
+    { name = "Terracotta", spec = "solid:#7C3A2D",  cls = "wp-solid-terracotta", hex = "#7C3A2D", argb = 0xFF7C3A2D },
+    { name = "Sand",       spec = "solid:#C8B8A2",  cls = "wp-solid-sand",       hex = "#C8B8A2", argb = 0xFFC8B8A2 },
+    { name = "Mist",       spec = "solid:#94A3B8",  cls = "wp-solid-mist",       hex = "#94A3B8", argb = 0xFF94A3B8 }
 }
 local wp_fit_targets = { "fit:zoom", "fit:centered", "fit:spanned" }
+local wp_fit_keys    = { "zoom", "centered", "spanned" }
 local wp_fit_names   = { "Zoom", "Centered", "Spanned" }
 local wp_fit_descs   = { "Zoom to fill display", "Centered at native resolution", "Spanned across display" }
+local nl_media_loaded = false
 
 -- System Font picker state
 local font_items = {}
@@ -93,9 +95,10 @@ local accent_names = {
     "Orange", "Yellow", "Green", "Graphite"
 }
 
-local scale_values = { 65536, 81920, 98304, 131072 }
-local scale_labels = { "100% (1.0x)", "125% (1.25x)", "150% (1.5x)", "200% (2.0x)" }
-local scale_pcts   = { "100%", "125%", "150%", "200%" }
+local scale_values   = { 65536, 81920, 98304, 131072 }
+local scale_labels   = { "100% (1.0x)", "125% (1.25x)", "150% (1.5x)", "200% (2.0x)" }
+local scale_pcts     = { "100%", "125%", "150%", "200%" }
+local scale_pct_nums = { 100, 125, 150, 200 }
 
 local desktop_tab_ids  = { "dtab-appearance", "dtab-wallpaper", "dtab-dock", "dtab-multitasking" }
 local displays_tab_ids = { "disptab-displays", "disptab-nightlight" }
@@ -113,6 +116,7 @@ local corner_actions = {
 }
 -- 1-indexed into corner_actions (wire value = state - 1); default BL = 1 (Multitasking View)
 local corner_state = { tl = 1, tr = 1, bl = 2, br = 1 }
+local hc_demo_corner = "bl"
 
 -- Deep Switchboard Search Index: Plug -> Section -> Setting (jumps directly to plug + sub-tab)
 local search_index = {
@@ -337,12 +341,19 @@ local apply_search_filter
 local sync_appearance_from_desktop
 local refresh_users_pane
 local start_wp_media_loading
+local load_desktop_preview_media
 local release_wp_media
-local update_wp_hero_chrome
+local load_displays_media
+local release_displays_media
+local update_style_previews
+local update_wp_hero_preview
 local update_wp_hero_meta
 local load_wp_hero_media
 local sync_wallpaper_from_toml
 local update_dock_preview
+local update_hc_preview
+local update_display_card
+local update_night_light_preview
 
 -- ============================================================================
 -- Navigation & Deep Search Engine
@@ -351,6 +362,9 @@ local update_dock_preview
 local function open_plug(page_id, title)
     if active_page == "page-desktop" and page_id ~= "page-desktop" then
         release_wp_media()
+    end
+    if active_page == "page-displays" and page_id ~= "page-displays" then
+        release_displays_media()
     end
     active_page = page_id
     ui_focus(nil)
@@ -369,6 +383,9 @@ function on_back_home()
     if active_page == "page-desktop" then
         release_wp_media()
     end
+    if active_page == "page-displays" then
+        release_displays_media()
+    end
     active_page = "page-home"
     ui_set_active("settings-stack", "page-home")
     ui_set_text("hdr-title", "System Settings")
@@ -385,10 +402,15 @@ local function open_search_match(entry)
     elseif entry.page == "page-desktop" then
         refresh_wallpapers()
         refresh_fonts()
+        load_desktop_preview_media()
+        update_style_previews()
+        update_dock_preview()
+        update_hc_preview()
     elseif entry.page == "page-notifications" then
         refresh_notif_apps()
     elseif entry.page == "page-displays" then
         sync_appearance_from_desktop()
+        load_displays_media()
     elseif entry.page == "pane-users" then
         refresh_users_pane()
     end
@@ -592,22 +614,13 @@ local function resolve_wp_img_path(target)
     return target
 end
 
-local function clear_wp_hero_bg_classes()
-    ui_remove_class("wp-hero-bg", "wp-matte-light")
-    ui_remove_class("wp-hero-bg", "wp-matte-dark")
-    for i = 1, #wp_solids do
-        ui_remove_class("wp-hero-bg", wp_solids[i].cls)
-    end
-end
-
 local function update_wp_solid_swatches_ui()
     for i = 0, 8 do
-        if wp_is_solid and wp_solid_idx == i then
-            ui_add_class("wp-solid-" .. tostring(i), "wp-solid-active")
-        else
-            ui_remove_class("wp-solid-" .. tostring(i), "wp-solid-active")
-        end
+        local is_active = wp_is_solid and wp_solid_idx == i
+        ui_set_class("wp-solid-ring-" .. tostring(i), "wp-solid-ring-active", is_active)
+        ui_set_class("wp-solid-chk-" .. tostring(i), "hidden", not is_active)
     end
+    ui_set_class("wp-solid-chk-0", "wp-solid-chk-dark", current_accent == 5)
 end
 
 local function update_wp_tile_selection_ui()
@@ -623,40 +636,42 @@ local function update_wp_tile_selection_ui()
     end
 end
 
-update_wp_hero_chrome = function()
-    local is_dark = (current_theme == 1)
-    ui_set_class("wp-hero-dim", "hidden", not (dim_wallpaper and is_dark))
+update_style_previews = function()
+    if ui_set_preview == nil then return end
+    ui_set_preview("thumb-light-cv", {
+        scene = "style",
+        theme = "light",
+        accent = current_accent,
+        dim_wallpaper = false,
+        panel_transparent = panel_trans,
+        dock_show_ws = dock_show_ws
+    })
+    ui_set_preview("thumb-dark-cv", {
+        scene = "style",
+        theme = "dark",
+        accent = current_accent,
+        dim_wallpaper = dim_wallpaper,
+        panel_transparent = panel_trans,
+        dock_show_ws = dock_show_ws
+    })
+end
 
-    ui_remove_class("wp-hero-bar", "mini-topbar-light")
-    ui_remove_class("wp-hero-bar", "mini-topbar-dark")
-    ui_remove_class("wp-hero-bar", "mini-topbar-solid-light")
-    ui_remove_class("wp-hero-bar", "mini-topbar-solid-dark")
-    if is_dark then
-        ui_add_class("wp-hero-bar", panel_trans and "mini-topbar-dark" or "mini-topbar-solid-dark")
-    else
-        ui_add_class("wp-hero-bar", panel_trans and "mini-topbar-light" or "mini-topbar-solid-light")
-    end
-
-    local txt_add = is_dark and "mini-bar-txt-dark" or "mini-bar-txt-light"
-    local txt_rem = is_dark and "mini-bar-txt-light" or "mini-bar-txt-dark"
-    ui_remove_class("wp-hero-bar-apps", txt_rem)
-    ui_add_class("wp-hero-bar-apps", txt_add)
-    ui_remove_class("wp-hero-bar-time", txt_rem)
-    ui_add_class("wp-hero-bar-time", txt_add)
-
-    ui_remove_class("wp-hero-win", is_dark and "thumb-win-light" or "thumb-win-dark")
-    ui_add_class("wp-hero-win", is_dark and "thumb-win-dark" or "thumb-win-light")
-    ui_remove_class("wp-hero-win-hdr", is_dark and "mini-hdr-light" or "mini-hdr-dark")
-    ui_add_class("wp-hero-win-hdr", is_dark and "mini-hdr-dark" or "mini-hdr-light")
-    ui_remove_class("wp-hero-win-side", is_dark and "mini-side-light" or "mini-side-dark")
-    ui_add_class("wp-hero-win-side", is_dark and "mini-side-dark" or "mini-side-light")
-    ui_remove_class("wp-hero-dock", is_dark and "mini-dock-light" or "mini-dock-dark")
-    ui_add_class("wp-hero-dock", is_dark and "mini-dock-dark" or "mini-dock-light")
-
-    if not wp_is_solid then
-        clear_wp_hero_bg_classes()
-        ui_add_class("wp-hero-bg", is_dark and "wp-matte-dark" or "wp-matte-light")
-    end
+update_wp_hero_preview = function()
+    if ui_set_preview == nil then return end
+    local solid = wp_solids[wp_solid_idx + 1]
+    local solid_argb_val = (wp_is_solid and solid ~= nil) and solid.argb or 0
+    local fit_str = wp_fit_keys[wp_fill_mode + 1] or "zoom"
+    ui_set_preview("wp-hero-cv", {
+        scene = "wallpaper",
+        theme = (current_theme == 1) and "dark" or "light",
+        accent = current_accent,
+        wallpaper_kind = wp_is_solid and "solid" or "image",
+        solid_argb = solid_argb_val,
+        wallpaper_fit = fit_str,
+        dim_wallpaper = dim_wallpaper,
+        panel_transparent = panel_trans,
+        dock_show_ws = dock_show_ws
+    })
 end
 
 update_wp_hero_meta = function()
@@ -683,31 +698,53 @@ update_wp_hero_meta = function()
     ui_set_disabled("wp-fill", wp_is_solid)
 end
 
+load_desktop_preview_media = function()
+    if ui_load_media == nil then return end
+    if not wp_loaded_slots["thumb-light-cv"] then
+        local r1 = ui_load_media("thumb-light-cv", "/System/Wallpapers/default_light.png", 360, 210, "cover")
+        if r1 ~= nil and r1.ok then wp_loaded_slots["thumb-light-cv"] = true end
+    end
+    if not wp_loaded_slots["thumb-dark-cv"] then
+        local r2 = ui_load_media("thumb-dark-cv", "/System/Wallpapers/default_dark.png", 360, 210, "cover")
+        if r2 ~= nil and r2.ok then wp_loaded_slots["thumb-dark-cv"] = true end
+    end
+    local dock_wp = (current_theme == 1) and "/System/Wallpapers/default_dark.png" or "/System/Wallpapers/default_light.png"
+    local r3 = ui_load_media("dock-preview-cv", dock_wp, 480, 240, "cover")
+    if r3 ~= nil and r3.ok then wp_loaded_slots["dock-preview-cv"] = true end
+end
+
+load_displays_media = function()
+    if ui_load_media ~= nil and not nl_media_loaded then
+        local res = ui_load_media("nl-preview-cv", "/System/Wallpapers/default_light.png", 480, 240, "cover")
+        if res ~= nil and res.ok then
+            nl_media_loaded = true
+        end
+    end
+end
+
+release_displays_media = function()
+    if nl_media_loaded and ui_load_media ~= nil then
+        ui_load_media("nl-preview-cv", "")
+    end
+    nl_media_loaded = false
+end
+
 load_wp_hero_media = function()
-    clear_wp_hero_bg_classes()
+    update_wp_hero_preview()
     if wp_is_solid then
-        local solid = wp_solids[wp_solid_idx + 1] or wp_solids[1]
-        ui_add_class("wp-hero-bg", solid.cls)
-        ui_add_class("wp-hero-media", "hidden")
-        if ui_load_media ~= nil and wp_loaded_slots["wp-hero-media"] then
-            ui_load_media("wp-hero-media", "")
-            wp_loaded_slots["wp-hero-media"] = nil
+        if ui_load_media ~= nil and wp_loaded_slots["wp-hero-cv"] then
+            ui_load_media("wp-hero-cv", "")
+            wp_loaded_slots["wp-hero-cv"] = nil
         end
         return
     end
-    ui_add_class("wp-hero-bg", (current_theme == 1) and "wp-matte-dark" or "wp-matte-light")
     local img_path = resolve_wp_img_path(wp_active_target)
     if img_path ~= nil and ui_load_media ~= nil then
         local hero_fit = (wp_fill_mode == 1) and "centered" or "cover"
-        local res = ui_load_media("wp-hero-media", img_path, 560, 316, hero_fit)
+        local res = ui_load_media("wp-hero-cv", img_path, 560, 316, hero_fit)
         if res ~= nil and res.ok then
-            ui_remove_class("wp-hero-media", "hidden")
-            wp_loaded_slots["wp-hero-media"] = true
-        else
-            ui_add_class("wp-hero-media", "hidden")
+            wp_loaded_slots["wp-hero-cv"] = true
         end
-    else
-        ui_add_class("wp-hero-media", "hidden")
     end
 end
 
@@ -730,10 +767,13 @@ release_wp_media = function()
             end
             ui_add_class(slot_id, "hidden")
         end
-        if wp_loaded_slots["wp-hero-media"] then
-            ui_load_media("wp-hero-media", "")
+        local desktop_cv_slots = { "wp-hero-cv", "thumb-light-cv", "thumb-dark-cv", "dock-preview-cv" }
+        for i = 1, #desktop_cv_slots do
+            local sid = desktop_cv_slots[i]
+            if wp_loaded_slots[sid] then
+                ui_load_media(sid, "")
+            end
         end
-        ui_add_class("wp-hero-media", "hidden")
     end
     wp_loaded_slots = {}
     wp_media_loaded = false
@@ -743,7 +783,7 @@ start_wp_media_loading = function()
     if #wp_items == 0 then
         refresh_wallpapers()
     end
-    update_wp_hero_chrome()
+    update_wp_hero_preview()
     update_wp_solid_swatches_ui()
     update_wp_tile_selection_ui()
     update_wp_hero_meta()
@@ -824,7 +864,7 @@ local function render_wallpaper_grid()
         end
     end
     update_wp_solid_swatches_ui()
-    update_wp_hero_chrome()
+    update_wp_hero_preview()
     update_wp_hero_meta()
 end
 
@@ -843,7 +883,7 @@ refresh_wallpapers = function()
         if entries ~= nil then
             for i = 1, #entries do
                 local ent = entries[i]
-                if ent ~= nil and (not ent.is_dir) and ent.name ~= nil and extra < 16 then
+                if ent ~= nil and (not ent.is_dir) and ent.name ~= nil and extra < 15 then
                     local nm = tostring(ent.name)
                     if string.sub(nm, 1, 1) ~= "." and nm ~= "default_light.png" and nm ~= "default_dark.png" and is_wallpaper_image(nm) then
                         extra = extra + 1
@@ -929,8 +969,11 @@ end
 function on_wp_refresh()
     release_wp_media()
     refresh_wallpapers()
-    if active_page == "page-desktop" and desktop_active_tab == 1 then
-        start_wp_media_loading()
+    if active_page == "page-desktop" then
+        load_desktop_preview_media()
+        if desktop_active_tab == 1 then
+            start_wp_media_loading()
+        end
     end
     ui_show_toast("Rescanned /System/Wallpapers & /Home/Pictures")
 end
@@ -988,8 +1031,9 @@ function on_wp_fill_change(idx)
     if idx == nil or idx < 0 or idx > 2 then idx = 0 end
     wp_fill_mode = idx
     if ui_set_media_fit ~= nil then
-        ui_set_media_fit("wp-hero-media", (idx == 1) and "centered" or "cover")
+        ui_set_media_fit("wp-hero-cv", (idx == 1) and "centered" or "cover")
     end
+    update_wp_hero_preview()
     if not is_syncing and ui_set_wallpaper ~= nil then
         ui_set_wallpaper(wp_fit_targets[idx + 1] or "fit:zoom", idx)
     end
@@ -1048,10 +1092,8 @@ sync_wallpaper_from_toml = function()
         dim_wallpaper = (ld == "true" or ld == "1")
         ui_set_checked("sw-dim-wallpaper", dim_wallpaper)
         if dim_wallpaper then
-            ui_add_class("thumb-dark", "thumb-dark-dimmed")
             ui_set_text("dim-wp-desc", "Dark style wallpaper dimming enabled")
         else
-            ui_remove_class("thumb-dark", "thumb-dark-dimmed")
             ui_set_text("dim-wp-desc", "Subtly darken wallpaper backdrop while Dark style is active")
         end
     end
@@ -1096,7 +1138,8 @@ sync_wallpaper_from_toml = function()
 
     update_wp_solid_swatches_ui()
     update_wp_tile_selection_ui()
-    update_wp_hero_chrome()
+    update_style_previews()
+    update_wp_hero_preview()
     update_wp_hero_meta()
 end
 
@@ -1696,7 +1739,10 @@ end
 function on_open_desktop()
     refresh_wallpapers()
     refresh_fonts()
+    load_desktop_preview_media()
+    update_style_previews()
     update_dock_preview()
+    update_hc_preview()
     open_plug("page-desktop", "Desktop")
     if desktop_active_tab == 1 then
         start_wp_media_loading()
@@ -1715,6 +1761,7 @@ end
 
 function on_open_displays()
     sync_appearance_from_desktop()
+    load_displays_media()
     open_plug("page-displays", "Displays")
 end
 function on_open_keyboard()
@@ -1900,8 +1947,16 @@ local function apply_theme_ui(t)
         ui_remove_class("card-dark", "style-card-active")
         ui_add_class("card-light", "style-card-active")
     end
-    update_wp_hero_chrome()
+    update_wp_hero_preview()
     update_wp_hero_meta()
+    update_dock_preview()
+    update_hc_preview()
+    update_display_card()
+    if active_page == "page-desktop" and ui_load_media ~= nil then
+        local dock_wp = (current_theme == 1) and "/System/Wallpapers/default_dark.png" or "/System/Wallpapers/default_light.png"
+        local r3 = ui_load_media("dock-preview-cv", dock_wp, 480, 240, "cover")
+        if r3 ~= nil and r3.ok then wp_loaded_slots["dock-preview-cv"] = true end
+    end
     if wp_media_loaded and wp_active_target == "default:auto" and not wp_is_solid then
         load_wp_hero_media()
         if ui_load_media ~= nil and #wp_items >= 1 and wp_items[1].id == "auto" then
@@ -1928,26 +1983,21 @@ local function apply_accent_ui(idx)
     end
     current_accent = idx
     ui_set_text("accent-readout", accent_names[idx + 1] or "Blue")
+    update_wp_solid_swatches_ui()
+    update_style_previews()
+    update_wp_hero_preview()
+    update_dock_preview()
+    update_hc_preview()
+    update_display_card()
+    update_night_light_preview()
 end
 
-local disp_scale_classes = { "disp-scale-100", "disp-scale-125", "disp-scale-150", "disp-scale-200" }
-
-local function update_display_card()
+update_display_card = function()
     local title = disp_name
     if title == nil or title == "" then
         title = "Primary Display"
     end
-    ui_set_text("disp-monitor-title", title)
-    ui_set_text("disp-prev-win-title", title)
-
-    local scale_cls = disp_scale_classes[current_scale_idx + 1] or "disp-scale-100"
-    local targets = { "disp-prev-win", "disp-prev-win-title", "disp-prev-dock" }
-    for t = 1, #targets do
-        for c = 1, #disp_scale_classes do
-            ui_remove_class(targets[t], disp_scale_classes[c])
-        end
-        ui_add_class(targets[t], scale_cls)
-    end
+    ui_set_text("disp-monitor-title", title .. " · Display 1")
 
     local pct = scale_pcts[current_scale_idx + 1] or "100%"
     local parts = {}
@@ -1961,8 +2011,18 @@ local function update_display_card()
     if disp_ppi > 0 then
         table.insert(parts, tostring(disp_ppi) .. " PPI")
     end
-    table.insert(parts, "Scale " .. pct)
+    table.insert(parts, pct)
     ui_set_text("disp-monitor-scale", table.concat(parts, " · "))
+
+    if ui_set_preview ~= nil then
+        ui_set_preview("disp-preview-cv", {
+            scene = "scale",
+            show_bezel = true,
+            theme = (current_theme == 1) and "dark" or "light",
+            accent = current_accent,
+            display_scale = scale_pct_nums[current_scale_idx + 1] or 100
+        })
+    end
 end
 
 local function apply_display_info(info)
@@ -2011,31 +2071,13 @@ local function update_warmth_bar(val)
     ui_set_value("night-warmth-bar", frac)
 end
 
-local nl_tier_classes = { "nl-off", "nl-warm-1", "nl-warm-2", "nl-warm-3", "nl-warm-4" }
-
-local function update_night_light_preview()
-    local tier = "nl-off"
-    if night_light_enabled then
-        local w = night_light_warmth or 50
-        if w < 40 then
-            tier = "nl-warm-1"
-        elseif w < 60 then
-            tier = "nl-warm-2"
-        elseif w < 80 then
-            tier = "nl-warm-3"
-        else
-            tier = "nl-warm-4"
-        end
-        ui_set_text("nl-prev-badge", "Warm · " .. tostring(warmth_kelvin(w)) .. " K")
-    else
-        ui_set_text("nl-prev-badge", "Daylight · 6500 K")
-    end
-    for i = 1, #nl_tier_classes do
-        ui_remove_class("nl-prev-stage", nl_tier_classes[i])
-        ui_remove_class("nl-prev-win", nl_tier_classes[i])
-    end
-    ui_add_class("nl-prev-stage", tier)
-    ui_add_class("nl-prev-win", tier)
+update_night_light_preview = function()
+    if ui_set_preview == nil then return end
+    ui_set_preview("nl-preview-cv", {
+        scene = "night_light",
+        accent = current_accent,
+        night_light_level = night_light_enabled and (night_light_warmth or 50) or 0
+    })
 end
 
 local function apply_night_light_ui(level)
@@ -2088,18 +2130,35 @@ local function update_corner_widget(key, btn_id, pip_id, card_id, act_cls)
     end
 end
 
+update_hc_preview = function()
+    if ui_set_preview == nil then return end
+    ui_set_preview("hc-preview-cv", {
+        scene = "hot_corners",
+        show_bezel = true,
+        animate = true,
+        theme = (current_theme == 1) and "dark" or "light",
+        accent = current_accent,
+        hot_corners_enabled = hot_corners_enabled,
+        hc_tl = (corner_state.tl or 1) - 1,
+        hc_tr = (corner_state.tr or 1) - 1,
+        hc_bl = (corner_state.bl or 1) - 1,
+        hc_br = (corner_state.br or 1) - 1,
+        hc_demo_corner = hc_demo_corner
+    })
+end
+
 local function refresh_hot_corners_widgets()
     update_corner_widget("tl", "hc-tl", "hc-pip-tl", "hc-card-tl", "hc-act-tl")
     update_corner_widget("tr", "hc-tr", "hc-pip-tr", "hc-card-tr", "hc-act-tr")
     update_corner_widget("bl", "hc-bl", "hc-pip-bl", "hc-card-bl", "hc-act-bl")
     update_corner_widget("br", "hc-br", "hc-pip-br", "hc-card-br", "hc-act-br")
     ui_set_checked("sw-hot-corners", hot_corners_enabled)
-    ui_set_class("hc-screen", "hc-screen-disabled", not hot_corners_enabled)
     if hot_corners_enabled then
         ui_set_text("hc-master-desc", "Hot Corners active — triggers configured actions at screen corners")
     else
         ui_set_text("hc-master-desc", "Hot Corners disabled")
     end
+    update_hc_preview()
 end
 
 local function clamp_corner_wire(b)
@@ -2124,40 +2183,19 @@ local function apply_hot_corners_ui(val)
     refresh_hot_corners_widgets()
 end
 
-local dock_sz_classes = { "dock-sz-sm", "dock-sz-md", "dock-sz-lg", "dock-sz-xl" }
-local dock_icon_ids   = { "dock-prev-ws", "dock-prev-ic-1", "dock-prev-ic-2", "dock-prev-ic-3", "dock-prev-ic-4", "dock-prev-ic-5" }
-
 update_dock_preview = function()
-    if panel_trans then
-        ui_remove_class("dock-prev-topbar", "dock-prev-bar-solid")
-        ui_add_class("dock-prev-topbar", "dock-prev-bar-trans")
-    else
-        ui_remove_class("dock-prev-topbar", "dock-prev-bar-trans")
-        ui_add_class("dock-prev-topbar", "dock-prev-bar-solid")
-    end
-
-    local hiding = (dock_intellihide ~= 0)
-    ui_set_class("dock-prev-win", "dock-prev-win-tall", hiding)
-    ui_set_class("dock-prev-dock", "dock-prev-dock-hidden", hiding)
-    ui_set_class("dock-prev-hide-cap", "hidden", not hiding)
-    ui_set_class("dock-prev-ws", "hidden", not dock_show_ws)
-
-    local sz_cls = "dock-sz-md"
-    if dock_icon_size <= 42 then
-        sz_cls = "dock-sz-sm"
-    elseif dock_icon_size <= 49 then
-        sz_cls = "dock-sz-md"
-    elseif dock_icon_size <= 56 then
-        sz_cls = "dock-sz-lg"
-    else
-        sz_cls = "dock-sz-xl"
-    end
-    for i = 1, #dock_icon_ids do
-        for c = 1, #dock_sz_classes do
-            ui_remove_class(dock_icon_ids[i], dock_sz_classes[c])
-        end
-        ui_add_class(dock_icon_ids[i], sz_cls)
-    end
+    if ui_set_preview == nil then return end
+    ui_set_preview("dock-preview-cv", {
+        scene = "dock",
+        theme = (current_theme == 1) and "dark" or "light",
+        accent = current_accent,
+        panel_transparent = panel_trans,
+        dock_intellihide = (dock_intellihide == 1),
+        dock_icon_size = dock_icon_size,
+        dock_show_ws = dock_show_ws,
+        dim_wallpaper = dim_wallpaper,
+        animate = true
+    })
 end
 
 local function apply_dock_intellihide_ui(val)
@@ -2310,7 +2348,11 @@ sync_appearance_from_desktop = function()
         apply_display_info(info)
     end
     sync_wallpaper_from_toml()
+    update_style_previews()
+    update_wp_hero_preview()
     update_dock_preview()
+    update_hc_preview()
+    update_display_card()
     update_night_light_preview()
     is_syncing = false
 end
@@ -2371,7 +2413,7 @@ function on_desktop_tab(idx)
         if not wp_media_loaded then
             start_wp_media_loading()
         else
-            update_wp_hero_chrome()
+            update_wp_hero_preview()
             update_wp_hero_meta()
         end
     end
@@ -2425,14 +2467,14 @@ function on_dim_wallpaper_toggle(checked)
     if is_syncing then return end
     dim_wallpaper = (checked == true or checked == 1)
     if dim_wallpaper then
-        ui_add_class("thumb-dark", "thumb-dark-dimmed")
         ui_set_text("dim-wp-desc", "Dark style wallpaper dimming enabled")
     else
-        ui_remove_class("thumb-dark", "thumb-dark-dimmed")
         ui_set_text("dim-wp-desc", "Subtly darken wallpaper backdrop while Dark style is active")
     end
-    update_wp_hero_chrome()
+    update_style_previews()
+    update_wp_hero_preview()
     update_wp_hero_meta()
+    update_dock_preview()
     if ui_set_prefs ~= nil then
         ui_set_prefs({ dim_wallpaper = dim_wallpaper })
     end
@@ -2520,6 +2562,8 @@ function on_dock_ws_toggle(checked)
         ui_set_text("dock-ws-desc", "Workspace Switcher icon hidden from the dock")
     end
     update_dock_preview()
+    update_style_previews()
+    update_wp_hero_preview()
 end
 
 function on_panel_trans_toggle(checked)
@@ -2530,7 +2574,8 @@ function on_panel_trans_toggle(checked)
         ui_set_text("panel-trans-desc", "Top bar uses solid background at all times")
     end
     update_dock_preview()
-    update_wp_hero_chrome()
+    update_style_previews()
+    update_wp_hero_preview()
 end
 
 function on_hot_corners_toggle(checked)
@@ -2558,6 +2603,7 @@ local function cycle_corner(key, label)
         next_idx = 1
     end
     corner_state[key] = next_idx
+    hc_demo_corner = key
 
     local any_active = (corner_state.tl > 1) or (corner_state.tr > 1) or (corner_state.bl > 1) or (corner_state.br > 1)
     hot_corners_enabled = any_active
@@ -3042,8 +3088,9 @@ function on_confirm_restore_defaults()
     apply_reduce_motion_ui(0)
     dim_wallpaper = false
     ui_set_checked("sw-dim-wallpaper", false)
-    ui_remove_class("thumb-dark", "thumb-dark-dimmed")
     ui_set_text("dim-wp-desc", "Subtly darken wallpaper backdrop while Dark style is active")
+    update_style_previews()
+    update_dock_preview()
     wp_fill_mode = 0
     ui_set_value("wp-fill", 0)
     sound_power.volume = 75
@@ -3070,7 +3117,7 @@ function on_confirm_restore_defaults()
             wp_active_label = "Auto (Follows Style)"
             update_wp_solid_swatches_ui()
             update_wp_tile_selection_ui()
-            update_wp_hero_chrome()
+            update_wp_hero_preview()
             update_wp_hero_meta()
             if wp_media_loaded then
                 load_wp_hero_media()
