@@ -8,6 +8,7 @@ local active_page = "page-home"
 local search_query = ""
 local last_search_matches = {}
 local is_syncing = false
+local show_tech = false
 
 -- Authoritative live desktop state (synced from ui_sys_info / on_appearance_changed / on_prefs_changed)
 local current_theme = 0
@@ -92,7 +93,7 @@ local corner_state = { tl = 1, tr = 1, bl = 2, br = 1 }
 local search_index = {
     -- Plug 1: Desktop
     { title = "Desktop", crumb = "Personal → Desktop", keywords = "desktop appearance style wallpaper dock panel multitasking", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
-    { title = "Default Style", crumb = "Desktop → Appearance → Style", keywords = "default light theme appearance bright day white style", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
+    { title = "Light Style", crumb = "Desktop → Appearance → Style", keywords = "default light theme appearance bright day white style", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
     { title = "Dark Style", crumb = "Desktop → Appearance → Style", keywords = "dark theme night mode black style appearance", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
     { title = "Dim Wallpaper With Dark Style", crumb = "Desktop → Appearance → Style", keywords = "dim wallpaper dark scrim", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
     { title = "Accent Color", crumb = "Desktop → Appearance → Accent Color", keywords = "accent color aqua blue purple pink red orange yellow green graphite palette tint", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
@@ -102,14 +103,14 @@ local search_index = {
     { title = "Always Show Scrollbars", crumb = "Desktop → Appearance → Text & Motion", keywords = "scrollbars overlay accessibility", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
     { title = "Wallpaper", crumb = "Desktop → Wallpaper", keywords = "wallpaper background photo image picture solid color zoom centered spanned import", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-wallpaper", tabs_id = "desktop-tabs", tab_idx = 1 },
     { title = "Import Photo Wallpaper", crumb = "Desktop → Wallpaper → Import Photo", keywords = "import photo chooser wallpaper file", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-wallpaper", tabs_id = "desktop-tabs", tab_idx = 1 },
-    { title = "Hide Dock (Intellihide)", crumb = "Desktop → Dock & Panel → Hide Dock", keywords = "dock pelipper intellihide autohide hide panel maximize", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-dock", tabs_id = "desktop-tabs", tab_idx = 2 },
-    { title = "Dock Icon Size", crumb = "Desktop → Dock & Panel → Dock Icon Size", keywords = "dock icon size pelipper scale", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-dock", tabs_id = "desktop-tabs", tab_idx = 2 },
-    { title = "Wingull Dynamic Transparency", crumb = "Desktop → Dock & Panel → Top Panel", keywords = "wingull panel transparency translucent top bar workspace switcher", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-dock", tabs_id = "desktop-tabs", tab_idx = 2 },
+    { title = "Hide Dock (Intellihide)", crumb = "Desktop → Dock & Panel → Hide Dock", keywords = "dock intellihide autohide hide panel maximize", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-dock", tabs_id = "desktop-tabs", tab_idx = 2 },
+    { title = "Dock Icon Size", crumb = "Desktop → Dock & Panel → Dock Icon Size", keywords = "dock icon size scale", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-dock", tabs_id = "desktop-tabs", tab_idx = 2 },
+    { title = "Dynamic Top Bar Transparency", crumb = "Desktop → Dock & Panel → Top Panel", keywords = "panel transparency translucent top bar workspace switcher", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-dock", tabs_id = "desktop-tabs", tab_idx = 2 },
     { title = "Hot Corners", crumb = "Desktop → Multitasking → Hot Corners", keywords = "hot corner corners multitasking view overview screen edge top bottom left right", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-multitasking", tabs_id = "desktop-tabs", tab_idx = 3 },
 
     -- Plug 2: Displays
-    { title = "Displays", crumb = "Hardware → Displays", keywords = "displays monitor screen resolution arrangement virtio gop", icon = "preferences-desktop-display", page = "page-displays", page_title = "Displays", stack_id = "displays-stack", tab_id = "disptab-displays", tabs_id = "displays-tabs", tab_idx = 0 },
-    { title = "Retina Scale", crumb = "Displays → Displays → Retina Scale", keywords = "retina scale scaling hidpi dpi 100 125 150 200 zoom factor", icon = "preferences-desktop-display", page = "page-displays", page_title = "Displays", stack_id = "displays-stack", tab_id = "disptab-displays", tabs_id = "displays-tabs", tab_idx = 0 },
+    { title = "Displays", crumb = "Hardware → Displays", keywords = "displays monitor screen resolution arrangement", icon = "preferences-desktop-display", page = "page-displays", page_title = "Displays", stack_id = "displays-stack", tab_id = "disptab-displays", tabs_id = "displays-tabs", tab_idx = 0 },
+    { title = "Display Scale", crumb = "Displays → Displays → Display Scale", keywords = "display scale scaling hidpi dpi 100 125 150 200 zoom factor", icon = "preferences-desktop-display", page = "page-displays", page_title = "Displays", stack_id = "displays-stack", tab_id = "disptab-displays", tabs_id = "displays-tabs", tab_idx = 0 },
     { title = "Detect Displays", crumb = "Displays → Displays → Mirror & Detect", keywords = "detect displays mirror monitor primary", icon = "preferences-desktop-display", page = "page-displays", page_title = "Displays", stack_id = "displays-stack", tab_id = "disptab-displays", tabs_id = "displays-tabs", tab_idx = 0 },
     { title = "Night Light", crumb = "Displays → Night Light", keywords = "night light redshift eye strain blue light evening", icon = "preferences-desktop-display", page = "page-displays", page_title = "Displays", stack_id = "displays-stack", tab_id = "disptab-nightlight", tabs_id = "displays-tabs", tab_idx = 1 },
     { title = "Color Temperature Warmth", crumb = "Displays → Night Light → Color Temperature", keywords = "warm warmth kelvin temperature night light amber", icon = "preferences-desktop-display", page = "page-displays", page_title = "Displays", stack_id = "displays-stack", tab_id = "disptab-nightlight", tabs_id = "displays-tabs", tab_idx = 1 },
@@ -148,39 +149,60 @@ local search_index = {
 
     -- Plug 7: Applications
     { title = "Applications", crumb = "Personal → Applications", keywords = "applications apps bundles defaults permissions", icon = "preferences-desktop-applications", page = "page-applications", page_title = "Applications", stack_id = "apps-stack", tab_id = "appstab-defaults", tabs_id = "apps-tabs", tab_idx = 0 },
-    { title = "Default Applications", crumb = "Applications → Defaults", keywords = "default terminal code editor files image viewer monitor", icon = "preferences-desktop-applications", page = "page-applications", page_title = "Applications", stack_id = "apps-stack", tab_id = "appstab-defaults", tabs_id = "apps-tabs", tab_idx = 0 },
-    { title = "Installed Apps & Capabilities", crumb = "Applications → Installed Apps & Capabilities", keywords = "installed apps capabilities permissions sandbox slots inspector app.toml security job", icon = "preferences-desktop-applications", page = "page-applications", page_title = "Applications", stack_id = "apps-stack", tab_id = "appstab-installed", tabs_id = "apps-tabs", tab_idx = 1 },
+    { title = "Default Applications", crumb = "Applications → Default Apps", keywords = "default terminal code editor files image viewer monitor", icon = "preferences-desktop-applications", page = "page-applications", page_title = "Applications", stack_id = "apps-stack", tab_id = "appstab-defaults", tabs_id = "apps-tabs", tab_idx = 0 },
+    { title = "Installed Apps", crumb = "Applications → Installed Apps", keywords = "installed apps capabilities permissions sandbox slots inspector app.toml security", icon = "preferences-desktop-applications", page = "page-applications", page_title = "Applications", stack_id = "apps-stack", tab_id = "appstab-installed", tabs_id = "apps-tabs", tab_idx = 1 },
 
     -- Plug 8: Date & Time
-    { title = "Date & Time", crumb = "System → Date & Time", keywords = "date time clock calendar utc rtc", icon = "preferences-system-time", page = "page-datetime", page_title = "Date & Time" },
-    { title = "Time Format (12-Hour / 24-Hour)", crumb = "Date & Time → Time Format", keywords = "clock format 12h 24h am pm hour wingull panel", icon = "preferences-system-time", page = "page-datetime", page_title = "Date & Time" },
+    { title = "Date & Time", crumb = "System → Date & Time", keywords = "date time clock calendar utc", icon = "preferences-system-time", page = "page-datetime", page_title = "Date & Time" },
+    { title = "Time Format (12-Hour / 24-Hour)", crumb = "Date & Time → Time Format", keywords = "clock format 12h 24h am pm hour top bar panel", icon = "preferences-system-time", page = "page-datetime", page_title = "Date & Time" },
     { title = "Show Date & Day of Week", crumb = "Date & Time → Panel Date & Calendar", keywords = "show date weekday week numbers panel top bar calendar", icon = "preferences-system-time", page = "page-datetime", page_title = "Date & Time" },
 
     -- Plug 12: Users & Accounts
     { title = "Users & Accounts", crumb = "System → Users & Accounts", keywords = "users accounts password lock screen login administrator standard profile", icon = "system-users", page = "pane-users", page_title = "Users & Accounts" },
-    { title = "Change Password & Screen Lock", crumb = "Users & Accounts → Change Password", keywords = "change password lock screen super+l security authentication argon2", icon = "system-users", page = "pane-users", page_title = "Users & Accounts" },
+    { title = "Change Password & Screen Lock", crumb = "Users & Accounts → Change Password", keywords = "change password lock screen super+l security authentication", icon = "system-users", page = "pane-users", page_title = "Users & Accounts" },
     { title = "Add User Account", crumb = "Users & Accounts → Accounts", keywords = "add create user account administrator standard multi-user", icon = "system-users", page = "pane-users", page_title = "Users & Accounts" },
 
     -- Plug 9: System
-    { title = "System & Operating System", crumb = "System → Operating System", keywords = "system about ruby emerald os version kernel updates", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-os", tabs_id = "system-tabs", tab_idx = 0 },
+    { title = "System & Operating System", crumb = "System → Operating System", keywords = "system about ruby os version", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-os", tabs_id = "system-tabs", tab_idx = 0 },
     { title = "Run Welcome Onboarding", crumb = "System → Operating System → System Actions", keywords = "onboarding welcome setup first run wizard", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-os", tabs_id = "system-tabs", tab_idx = 0 },
-    { title = "Open System Monitor", crumb = "System → Operating System → System Actions", keywords = "system monitor processes jobs cpu usage", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-os", tabs_id = "system-tabs", tab_idx = 0 },
-    { title = "Restore Default Settings", crumb = "System → Operating System → Restore Defaults", keywords = "restore reset factory defaults desktop.toml", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-os", tabs_id = "system-tabs", tab_idx = 0 },
+    { title = "Open System Monitor", crumb = "System → Operating System → System Actions", keywords = "system monitor processes cpu usage", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-os", tabs_id = "system-tabs", tab_idx = 0 },
+    { title = "Restore Default Settings", crumb = "System → Operating System → Restore Defaults", keywords = "restore reset factory defaults", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-os", tabs_id = "system-tabs", tab_idx = 0 },
     { title = "Hardware, CPU & Memory (RAM)", crumb = "System → Hardware", keywords = "hardware cpu cores processor ram memory architecture x86_64 aarch64 graphics", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-hw", tabs_id = "system-tabs", tab_idx = 1 },
-    { title = "Storage (GeodeFS / GFS CoW Disk)", crumb = "System → Hardware → Storage", keywords = "storage disk gfs geodefs cow capacity volume space blocks", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-hw", tabs_id = "system-tabs", tab_idx = 1 }
+    { title = "Storage", crumb = "System → Hardware → Storage", keywords = "storage disk capacity volume space", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-hw", tabs_id = "system-tabs", tab_idx = 1 },
+    { title = "Show Technical Details", crumb = "System → Hardware → Technical Details", keywords = "technical details architecture kernel filesystem clock source runtime slots capabilities", icon = "computer", page = "page-system", page_title = "System", stack_id = "system-stack", tab_id = "systab-hw", tabs_id = "system-tabs", tab_idx = 1 }
 }
 
--- Known metadata for built-in system .app bundles (capability transparency inspector)
+-- Known metadata for built-in system apps (plain-English permissions + technical metadata)
+local perm_labels = {
+    storage_folder   = "Access files and folders",
+    system_settings  = "Change system settings",
+    console_stream   = "Terminal shell access",
+    system_telemetry = "View system activity",
+    shell_control    = "Desktop control"
+}
+
+local function format_plain_perms(perm_keys)
+    if perm_keys == nil or #perm_keys == 0 then
+        return "No extra permissions"
+    end
+    local out = {}
+    for i = 1, #perm_keys do
+        local k = perm_keys[i]
+        table.insert(out, perm_labels[k] or k)
+    end
+    return table.concat(out, ", ")
+end
+
 local known_apps = {
-    ["Settings.app"]    = { title = "System Settings", icon = "preferences-system",       runtime = "Isolated Kahlua — Own Proc & VmSpace", perms = "system_settings, storage_folder", elevated = true,  desc = "Can persist Emerald desktop preferences in /Settings and inspect /Applications, /System/Wallpapers & /Home/Pictures." },
-    ["Files.app"]       = { title = "Files",           icon = "system-file-manager",      runtime = "Isolated Kahlua — Own Proc & VmSpace", perms = "storage_folder, system_settings", elevated = true,  desc = "Scoped filesystem browsing plus Set as Wallpaper / desktop actions." },
-    ["Terminal.app"]    = { title = "Terminal",        icon = "utilities-terminal",       runtime = "Native EXE — Isolated Job",            perms = "console_stream",                  elevated = true,  desc = "Direct ConsoleStream channel to the interactive Ruby shell." },
-    ["Code.app"]        = { title = "Code",            icon = "accessories-text-editor",  runtime = "Native EXE — Isolated Job",            perms = "storage_folder",                  elevated = true,  desc = "Scoped storage access for opening and saving source documents." },
-    ["Onboarding.app"]  = { title = "Onboarding",      icon = "system-software-install",  runtime = "Isolated Kahlua — Own Proc & VmSpace", perms = "system_settings",                 elevated = true,  desc = "First-run Emerald style, accent, scale, and dock configuration." },
-    ["Showcase.app"]    = { title = "Showcase",        icon = "applications-development", runtime = "Isolated Kahlua — Own Proc & VmSpace", perms = "Sandboxed — Zero Extra Capabilities", elevated = false, desc = "Holds only the 4 mandatory graphical slots (Slots 3–6); zero extra grants." },
-    ["Calculator.app"]  = { title = "Calculator",      icon = "accessories-calculator",   runtime = "Isolated Kahlua — Own Proc & VmSpace", perms = "Sandboxed — Zero Extra Capabilities", elevated = false, desc = "Holds only the 4 mandatory graphical slots (Slots 3–6); zero extra grants." },
-    ["Monitor.app"]     = { title = "System Monitor",  icon = "utilities-system-monitor", runtime = "Isolated Kahlua — Own Proc & VmSpace", perms = "system_settings, storage_folder", elevated = true,  desc = "Reads live RubySysPage telemetry, GeodeFS (GFS) stats, and /Applications inventory." },
-    ["ImageViewer.app"] = { title = "Image Viewer",    icon = "multimedia-photo-viewer",  runtime = "Isolated Kahlua — Own Proc & VmSpace", perms = "storage_folder",                  elevated = true,  desc = "Scoped read access for opening PNG and VEX artwork." }
+    ["Settings.app"]    = { title = "System Settings", icon = "preferences-system",       runtime = "Kahlua", raw_caps = "system_settings, storage_folder", perm_keys = { "system_settings", "storage_folder" }, elevated = true,  desc = "Configure system preferences, wallpapers, fonts, and installed apps." },
+    ["Files.app"]       = { title = "Files",           icon = "system-file-manager",      runtime = "Kahlua", raw_caps = "storage_folder, system_settings", perm_keys = { "storage_folder", "system_settings" }, elevated = true,  desc = "Browse your files and folders, and set desktop wallpapers." },
+    ["Terminal.app"]    = { title = "Terminal",        icon = "utilities-terminal",       runtime = "Native", raw_caps = "console_stream",                  perm_keys = { "console_stream" },                    elevated = true,  desc = "Run commands in an interactive terminal shell." },
+    ["Code.app"]        = { title = "Code",            icon = "accessories-text-editor",  runtime = "Native", raw_caps = "storage_folder",                  perm_keys = { "storage_folder" },                    elevated = true,  desc = "Open, edit, and save text and source code files." },
+    ["Onboarding.app"]  = { title = "Onboarding",      icon = "system-software-install",  runtime = "Kahlua", raw_caps = "system_settings",                 perm_keys = { "system_settings" },                   elevated = true,  desc = "Set up your preferred style, accent color, display scale, and dock." },
+    ["Showcase.app"]    = { title = "Showcase",        icon = "applications-development", runtime = "Kahlua", raw_caps = "None (Slots 3–6 only)",           perm_keys = {},                                      elevated = false, desc = "Preview standard interface controls and layouts." },
+    ["Calculator.app"]  = { title = "Calculator",      icon = "accessories-calculator",   runtime = "Kahlua", raw_caps = "None (Slots 3–6 only)",           perm_keys = {},                                      elevated = false, desc = "Perform everyday arithmetic calculations." },
+    ["Monitor.app"]     = { title = "System Monitor",  icon = "utilities-system-monitor", runtime = "Kahlua", raw_caps = "system_settings, storage_folder", perm_keys = { "system_settings", "storage_folder" }, elevated = true,  desc = "View system performance, memory, storage, and installed apps." },
+    ["ImageViewer.app"] = { title = "Image Viewer",    icon = "multimedia-photo-viewer",  runtime = "Kahlua", raw_caps = "storage_folder",                  perm_keys = { "storage_folder" },                    elevated = true,  desc = "Open and view images and artwork from your folders." }
 }
 
 local default_app_order = {
@@ -645,21 +667,23 @@ local function refresh_active_font_info()
     if ui_font_info == nil then return nil end
     local info = ui_font_info()
     if info ~= nil and info.family ~= nil and info.family ~= "" then
-        local faces = info.faces or 1
-        local face_word = " faces"
-        if faces == 1 then face_word = " face" end
         local meta = "Active: " .. tostring(info.family)
-        if info.style ~= nil and info.style ~= "" then
-            meta = meta .. " " .. tostring(info.style)
-        end
-        meta = meta .. " · " .. tostring(faces) .. face_word
-        if info.upem ~= nil and info.upem > 0 then
-            meta = meta .. " · " .. tostring(info.upem) .. " upem"
+        if show_tech then
+            if info.style ~= nil and info.style ~= "" then
+                meta = meta .. " " .. tostring(info.style)
+            end
+            local faces = info.faces or 1
+            local face_word = " faces"
+            if faces == 1 then face_word = " face" end
+            meta = meta .. " · " .. tostring(faces) .. face_word
+            if info.upem ~= nil and info.upem > 0 then
+                meta = meta .. " · " .. tostring(info.upem) .. " upem"
+            end
         end
         ui_set_text("font-active-info", meta)
         return info
     end
-    ui_set_text("font-active-info", "Active: Inter · Default system font")
+    ui_set_text("font-active-info", "Active: Inter")
     return nil
 end
 
@@ -730,13 +754,7 @@ refresh_fonts = function()
         end
     end
 
-    if #font_items > 0 then
-        local fword = " font files"
-        if #font_items == 1 then fword = " font file" end
-        ui_set_text("font-source-note", "Discovered " .. tostring(#font_items) .. fword .. " across /System/Fonts, /Settings/Fonts & /Home/Fonts — click to apply live")
-    else
-        ui_set_text("font-source-note", "No custom fonts found in /System/Fonts, /Settings/Fonts, or /Home/Fonts — drop .ttf/.otf/.woff/.glyf files or enter a path below")
-    end
+    ui_set_text("font-source-note", "Choose a system font, or add font files to your Fonts folder.")
     render_fonts_list()
 end
 
@@ -932,7 +950,7 @@ function on_notif_center_toggle(checked)
 end
 
 -- ============================================================================
--- Plug 7: Applications — Live /Applications Scanner & Capability Transparency Inspector
+-- Plug 7: Applications — Live /Applications Scanner & Permissions Inspector
 -- ============================================================================
 
 local function update_app_inspector(app_item)
@@ -940,39 +958,48 @@ local function update_app_inspector(app_item)
     selected_app_name = app_item.name
     local meta = known_apps[app_item.name]
     local icon_name = "application-x-executable"
-    local runtime_lbl = "Isolated Kahlua — Own Proc & VmSpace"
-    local perm_lbl = "Sandboxed — Zero Extra Capabilities"
-    local desc_lbl = "Holds only the 4 mandatory graphical slots (Slots 3–6); zero extra grants."
+    local runtime_lbl = "Kahlua"
+    local raw_caps = "None (Slots 3–6 only)"
+    local plain_perms = "No extra permissions"
+    local desc_lbl = "Standard application with no extra system permissions."
     local elevated = false
 
     if meta ~= nil then
         icon_name = meta.icon
         runtime_lbl = meta.runtime
-        perm_lbl = meta.perms
+        raw_caps = meta.raw_caps
+        plain_perms = format_plain_perms(meta.perm_keys)
         desc_lbl = meta.desc
         elevated = meta.elevated
     end
 
+    local summary_lbl = "Installed Application"
     local rt_full = runtime_lbl
     if app_item.live_scan and app_item.size ~= nil and app_item.size > 0 then
+        summary_lbl = format_bytes(app_item.size)
         rt_full = runtime_lbl .. " · " .. format_bytes(app_item.size)
     end
 
     ui_set_icon("insp-icon", icon_name)
     ui_set_text("insp-name", app_display_name(app_item.name))
-    ui_set_text("insp-path", "/Applications/" .. app_item.name)
-    ui_set_text("insp-runtime", rt_full)
-    ui_set_text("insp-extra-badge", perm_lbl)
+    ui_set_text("insp-summary", summary_lbl)
+    ui_set_text("insp-extra-badge", plain_perms)
     ui_set_text("insp-extra-desc", desc_lbl)
 
+    ui_set_text("insp-path", "/Applications/" .. app_item.name)
+    ui_set_text("insp-runtime", rt_full)
+    ui_set_text("insp-base-slots", "Slots 3–6 (Window, Fonts RO, Icons RO, Bundle RO)")
+    ui_set_text("insp-raw-caps", raw_caps)
+    ui_set_class("app-insp-tech", "hidden", not show_tech)
+
     if elevated then
-        ui_set_text("insp-status-pill", "Declared Grants")
+        ui_set_text("insp-status-pill", "Permissions")
         ui_remove_class("insp-status-pill", "perm-badge-sandbox")
         ui_add_class("insp-status-pill", "perm-badge-elevated")
         ui_remove_class("insp-extra-badge", "perm-badge-sandbox")
         ui_add_class("insp-extra-badge", "perm-badge-elevated")
     else
-        ui_set_text("insp-status-pill", "Sandboxed")
+        ui_set_text("insp-status-pill", "Standard")
         ui_remove_class("insp-status-pill", "perm-badge-elevated")
         ui_add_class("insp-status-pill", "perm-badge-sandbox")
         ui_remove_class("insp-extra-badge", "perm-badge-elevated")
@@ -984,26 +1011,54 @@ local function render_apps_list()
     ui_clear("apps-list")
     local sel_item = nil
 
+    if show_tech then
+        ui_set_text("apps-source-note", "Select an app below to inspect its bundle, runtime, and capabilities")
+    else
+        ui_set_text("apps-source-note", "Select an app below to view its permissions")
+    end
+
     for i = 1, #scanned_apps do
         local item = scanned_apps[i]
         local meta = known_apps[item.name]
         local icon_name = "application-x-executable"
-        local runtime_short = "Isolated Kahlua"
-        local perm_lbl = "Sandboxed"
+        local runtime_short = "Kahlua"
+        local raw_caps = "Sandboxed"
+        local perm_count = 0
+        local short_desc = "Installed application"
         local elevated = false
 
         if meta ~= nil then
             icon_name = meta.icon
-            if string.find(meta.runtime, "Native EXE", 1, true) ~= nil then
-                runtime_short = "Native EXE"
+            runtime_short = meta.runtime
+            raw_caps = meta.raw_caps
+            if meta.perm_keys ~= nil then
+                perm_count = #meta.perm_keys
             end
-            perm_lbl = meta.perms
+            short_desc = meta.desc
             elevated = meta.elevated
         end
 
-        local sub = runtime_short
-        if item.live_scan and item.size ~= nil and item.size > 0 then
-            sub = runtime_short .. " · " .. format_bytes(item.size)
+        local sub
+        local pill_text
+        if show_tech then
+            sub = runtime_short
+            if item.live_scan and item.size ~= nil and item.size > 0 then
+                sub = runtime_short .. " · " .. format_bytes(item.size)
+            end
+            pill_text = raw_caps
+        else
+            if item.live_scan and item.size ~= nil and item.size > 0 then
+                sub = format_bytes(item.size)
+            else
+                sub = short_desc
+            end
+            if perm_count == 0 then
+                pill_text = "Standard"
+            elseif perm_count == 1 then
+                pill_text = "1 permission"
+            else
+                pill_text = tostring(perm_count) .. " permissions"
+            end
         end
 
         local is_sel = (item.name == selected_app_name)
@@ -1029,7 +1084,7 @@ local function render_apps_list()
             end
             local badge_cls = "perm-badge-sandbox"
             if elevated then badge_cls = "perm-badge-elevated" end
-            ui_add(row, { tag = "label", class = badge_cls, text = perm_lbl })
+            ui_add(row, { tag = "label", class = badge_cls, text = pill_text })
         end
     end
 
@@ -1059,7 +1114,6 @@ refresh_apps_list = function()
 
     if #scanned_apps > 0 then
         ui_set_text("apps-count-badge", tostring(#scanned_apps) .. " apps")
-        ui_set_text("apps-source-note", "Scanned live from /Applications — click any app to inspect its Slots 3–6 & app.toml grants")
     else
         for i = 1, #default_app_order do
             table.insert(scanned_apps, {
@@ -1069,7 +1123,6 @@ refresh_apps_list = function()
             })
         end
         ui_set_text("apps-count-badge", tostring(#scanned_apps) .. " apps")
-        ui_set_text("apps-source-note", "System application catalog — click any app to inspect its Job isolation & slots")
     end
     render_apps_list()
 end
@@ -1089,21 +1142,35 @@ function on_refresh_apps()
 end
 
 -- ============================================================================
--- Plug 9: System — Live RubySysPage + GeodeFS (GFS) Volume Telemetry
+-- Plug 9: System — Live Hardware & Storage Telemetry + Technical Details Toggle
 -- ============================================================================
+
+local function update_sys_graphics()
+    if disp_w > 0 and disp_h > 0 then
+        local dname = disp_name
+        if dname == nil or dname == "" then
+            dname = "Primary Display"
+        end
+        ui_set_text("sys-graphics", dname .. " · " .. tostring(disp_w) .. " × " .. tostring(disp_h))
+    else
+        ui_set_text("sys-graphics", "Standard Graphics")
+    end
+end
 
 refresh_sys_info = function()
     local info = ui_sys_info()
     if info ~= nil then
-        ui_set_text("sys-version", "Ruby OS " .. tostring(info.version) .. " — Emerald Desktop")
+        ui_set_text("sys-version", "Ruby OS " .. tostring(info.version))
         ui_set_text("sys-arch", tostring(info.arch))
+        ui_set_text("sys-kernel", "Ruby " .. tostring(info.version) .. " (" .. tostring(info.arch) .. ")")
         local core_word = " CPU cores"
         if info.cores == 1 then core_word = " CPU core" end
         ui_set_text("sys-cores", tostring(info.cores) .. core_word)
         ui_set_text("sys-ram", tostring(info.ram_mib) .. " MiB RAM")
         ui_set_text("sys-summary", tostring(info.summary))
-        ui_set_text("sys-os-summary", "Kernel " .. tostring(info.version) .. " (" .. tostring(info.arch) .. ") · " .. tostring(info.cores) .. core_word .. ", " .. tostring(info.ram_mib) .. " MiB RAM")
     end
+    update_sys_graphics()
+    ui_set_class("hw-tech-box", "hidden", not show_tech)
 
     local vol = fs_volume_info()
     if vol ~= nil and ((vol.files or 0) > 0 or (vol.dirs or 0) > 0 or (vol.used_bytes or 0) > 0) then
@@ -1113,18 +1180,47 @@ refresh_sys_info = function()
         local f_cnt = vol.files or 0
         local d_cnt = vol.dirs or 0
         local blk_b = vol.block_bytes or 4096
-        ui_set_text(
-            "sys-storage-text",
-            format_bytes(used_b) .. " / " .. format_bytes(total_b) .. " (" .. tostring(f_cnt) .. " files, " .. tostring(d_cnt) .. " dirs · " .. tostring(blk_b) .. " B blk)"
-        )
+        local blk_kib = math.floor(blk_b / 1024)
+        if blk_kib < 1 then blk_kib = 4 end
+        ui_set_text("sys-fs", "GeodeFS · " .. tostring(blk_kib) .. " KiB blocks")
+        if show_tech then
+            ui_set_text(
+                "sys-storage-text",
+                format_bytes(used_b) .. " used of " .. format_bytes(total_b) .. " (" .. tostring(f_cnt) .. " files, " .. tostring(d_cnt) .. " dirs)"
+            )
+        else
+            ui_set_text(
+                "sys-storage-text",
+                format_bytes(used_b) .. " used of " .. format_bytes(total_b)
+            )
+        end
         local frac = used_b / total_b
         if frac < 0.04 then frac = 0.04 end
         if frac > 1.0 then frac = 1.0 end
         ui_set_value("sys-storage-bar", frac)
     else
-        ui_set_text("sys-storage-text", "Ruby HD — 16.0 MiB GeodeFS (GFS) CoW (4 KiB blocks)")
+        ui_set_text("sys-fs", "GeodeFS · 4 KiB blocks")
+        ui_set_text("sys-storage-text", "2.9 MiB used of 16.0 MiB")
         ui_set_value("sys-storage-bar", 0.18)
     end
+end
+
+local function apply_tech_details_ui()
+    ui_set_checked("sw-apps-tech", show_tech)
+    ui_set_checked("sw-hw-tech", show_tech)
+    ui_set_class("app-insp-tech", "hidden", not show_tech)
+    ui_set_class("hw-tech-box", "hidden", not show_tech)
+end
+
+function on_toggle_tech(checked)
+    if is_syncing then return end
+    show_tech = (checked == true or checked == 1 or checked == "true")
+    is_syncing = true
+    apply_tech_details_ui()
+    is_syncing = false
+    render_apps_list()
+    refresh_sys_info()
+    refresh_active_font_info()
 end
 
 -- ============================================================================
@@ -1389,6 +1485,7 @@ local function apply_display_info(info)
     disp_ppi = info.display_ppi or 0
     disp_has_edid = (info.display_has_edid == true)
     update_display_card()
+    update_sys_graphics()
 end
 
 local function apply_scale_ui(idx)
@@ -1429,7 +1526,7 @@ local function apply_night_light_ui(level)
         ui_set_value("sl-night-warmth", slider_val)
         ui_set_text("night-warmth-val", warmth_label(level))
         update_warmth_bar(slider_val)
-        ui_set_text("night-light-desc", "Night Light active — warm color temperature applied in Porygon")
+        ui_set_text("night-light-desc", "Night Light active — warm color temperature applied to the display")
     else
         night_light_enabled = false
         ui_set_checked("sw-night-light", false)
@@ -1470,7 +1567,7 @@ local function refresh_hot_corners_widgets()
     update_corner_widget("br", "hc-br", "hc-pip-br", "hc-card-br")
     ui_set_checked("sw-hot-corners", hot_corners_enabled)
     if hot_corners_enabled then
-        ui_set_text("hc-master-desc", "Hot Corners active — Porygon triggers configured screen corners")
+        ui_set_text("hc-master-desc", "Hot Corners active — triggers configured actions at screen corners")
     else
         ui_set_text("hc-master-desc", "Hot Corners disabled")
     end
@@ -1503,11 +1600,11 @@ local function apply_dock_intellihide_ui(val)
     if enabled then
         dock_intellihide = 1
         ui_set_checked("sw-dock-hide", true)
-        ui_set_text("dock-hide-desc", "Intellihide active — Pelipper glides away when overlapped or maximized")
+        ui_set_text("dock-hide-desc", "Intellihide active — the dock glides away when overlapped or maximized")
     else
         dock_intellihide = 0
         ui_set_checked("sw-dock-hide", false)
-        ui_set_text("dock-hide-desc", "Never hide — Pelipper always remains visible along the bottom edge")
+        ui_set_text("dock-hide-desc", "Never hide — the dock always remains visible along the bottom edge")
     end
 end
 
@@ -1515,13 +1612,13 @@ local function apply_clock_24h_ui(val)
     if val == 0 then
         clock_24h = 0
         ui_set_value("clock-format", 0)
-        ui_set_text("clock-format-preview", "12-Hour format (2:30 PM) — synced live with Wingull top bar")
-        ui_set_text("dt-header-sub", "12-Hour Clock (AM/PM) · UTC · Synced live with Wingull top bar")
+        ui_set_text("clock-format-preview", "12-Hour format (2:30 PM) — synced live with the top bar")
+        ui_set_text("dt-header-sub", "12-Hour Clock (AM/PM) · UTC · Synced live with the top bar")
     else
         clock_24h = 1
         ui_set_value("clock-format", 1)
-        ui_set_text("clock-format-preview", "24-Hour format (14:30) — synced live with Wingull top bar")
-        ui_set_text("dt-header-sub", "24-Hour Clock · UTC · Synced live with Wingull top bar")
+        ui_set_text("clock-format-preview", "24-Hour format (14:30) — synced live with the top bar")
+        ui_set_text("dt-header-sub", "24-Hour Clock · UTC · Synced live with the top bar")
     end
 end
 
@@ -1553,12 +1650,12 @@ local function apply_dnd_ui(val)
         dnd_enabled = 1
         ui_set_checked("sw-dnd", true)
         ui_remove_class("dnd-banner", "hidden")
-        ui_set_text("dnd-desc", "Do Not Disturb active — notification banners silenced in Wingull")
+        ui_set_text("dnd-desc", "Do Not Disturb active — notification banners silenced in the top bar")
     else
         dnd_enabled = 0
         ui_set_checked("sw-dnd", false)
         ui_add_class("dnd-banner", "hidden")
-        ui_set_text("dnd-desc", "Notifications appear as subtle banners and sync live with Wingull")
+        ui_set_text("dnd-desc", "Notifications appear as subtle banners in the top bar")
     end
 end
 
@@ -1794,11 +1891,11 @@ function on_dock_hide_toggle(checked)
     if is_syncing then return end
     if checked then
         dock_intellihide = 1
-        ui_set_text("dock-hide-desc", "Intellihide active — Pelipper glides away when overlapped or maximized")
+        ui_set_text("dock-hide-desc", "Intellihide active — the dock glides away when overlapped or maximized")
         ui_show_toast("Dock Intellihide enabled")
     else
         dock_intellihide = 0
-        ui_set_text("dock-hide-desc", "Never hide — Pelipper always remains visible along the bottom edge")
+        ui_set_text("dock-hide-desc", "Never hide — the dock always remains visible along the bottom edge")
         ui_show_toast("Dock always visible")
     end
     ui_set_prefs(-1, -1, dock_intellihide, -1, -1, -1)
@@ -1817,9 +1914,9 @@ end
 
 function on_dock_ws_toggle(checked)
     if checked then
-        ui_set_text("dock-ws-desc", "Display Multitasking View trigger on the left of Pelipper")
+        ui_set_text("dock-ws-desc", "Display Multitasking View trigger on the left of the dock")
     else
-        ui_set_text("dock-ws-desc", "Workspace Switcher icon hidden from Pelipper")
+        ui_set_text("dock-ws-desc", "Workspace Switcher icon hidden from the dock")
     end
 end
 
@@ -1827,7 +1924,7 @@ function on_panel_trans_toggle(checked)
     if checked then
         ui_set_text("panel-trans-desc", "Top bar stays translucent over wallpaper and darkens when maximized")
     else
-        ui_set_text("panel-trans-desc", "Wingull top bar uses solid background at all times")
+        ui_set_text("panel-trans-desc", "Top bar uses solid background at all times")
     end
 end
 
@@ -1881,7 +1978,7 @@ function on_scale_change(idx)
     local q16 = scale_values[current_scale_idx + 1] or 65536
     local lbl = scale_labels[current_scale_idx + 1] or "100% (1.0x)"
     ui_set_appearance(-1, -1, q16)
-    ui_show_toast("Retina scale set to " .. lbl)
+    ui_show_toast("Display scale set to " .. lbl)
 end
 
 function on_detect_displays()
@@ -1907,7 +2004,7 @@ function on_night_light_toggle(checked)
         ui_set_text("night-warmth-val", warmth_label(night_light_warmth))
         update_warmth_bar(night_light_warmth)
         ui_set_prefs(night_light_warmth, -1, -1, -1, -1, -1)
-        ui_set_text("night-light-desc", "Night Light active — warm color temperature applied in Porygon")
+        ui_set_text("night-light-desc", "Night Light active — warm color temperature applied to the display")
         ui_show_toast("Night Light enabled (" .. warmth_label(night_light_warmth) .. ")")
     else
         ui_set_prefs(0, -1, -1, -1, -1, -1)
@@ -1961,7 +2058,7 @@ function render_keymap_pane()
                 local info = ui_add(left, { tag = "box", class = "tight grow-col" })
                 if info ~= nil then
                     ui_add(info, { tag = "label", class = "title-3", text = cur.name })
-                    ui_add(info, { tag = "label", class = "caption", text = "Active Porygon HID seat keymap — " .. cur.desc })
+                    ui_add(info, { tag = "label", class = "caption", text = "Active keyboard layout — " .. cur.desc })
                 end
             end
             ui_add(top, { tag = "label", class = "status-pill-ok", text = cur.code })
@@ -2148,9 +2245,9 @@ end
 function on_test_notify()
     ui_notify("System Settings", "Notifications are working cleanly.", "notification-symbolic", 0)
     if dnd_enabled ~= 0 then
-        ui_show_toast("Sent to Wingull (silenced while Do Not Disturb is active)")
+        ui_show_toast("Notification sent (silenced while Do Not Disturb is active)")
     else
-        ui_show_toast("Test notification sent to Wingull")
+        ui_show_toast("Test notification sent")
     end
 end
 
@@ -2173,25 +2270,25 @@ end
 function on_show_date_toggle(checked)
     ui_set_disabled("sw-show-weekday", not checked)
     if checked then
-        ui_set_text("show-date-desc", "Display month and day next to the Wingull top bar clock")
+        ui_set_text("show-date-desc", "Display month and day next to the top bar clock")
     else
-        ui_set_text("show-date-desc", "Date hidden in Wingull top bar (Day of Week disabled)")
+        ui_set_text("show-date-desc", "Date hidden in the top bar (Day of Week disabled)")
     end
 end
 
 function on_show_weekday_toggle(checked)
     if checked then
-        ui_set_text("show-weekday-desc", "Include weekday abbreviation in the Wingull date label")
+        ui_set_text("show-weekday-desc", "Include weekday abbreviation in the top bar date label")
     else
-        ui_set_text("show-weekday-desc", "Weekday omitted from the Wingull date label")
+        ui_set_text("show-weekday-desc", "Weekday omitted from the top bar date label")
     end
 end
 
 function on_show_weeks_toggle(checked)
     if checked then
-        ui_set_text("show-weeks-desc", "Showing ISO week numbers in the Wingull Calendar popover")
+        ui_set_text("show-weeks-desc", "Showing ISO week numbers in the Calendar popover")
     else
-        ui_set_text("show-weeks-desc", "Show ISO week numbers in the Wingull Calendar popover")
+        ui_set_text("show-weeks-desc", "Show ISO week numbers in the Calendar popover")
     end
 end
 
@@ -2312,7 +2409,7 @@ end
 function on_restore_defaults()
     ui_show_dialog({
         title = "Restore Default Settings?",
-        body = "This resets Light style, Blue accent, 100% Retina scale, Night Light, Hot Corners, Dock Intellihide, 24-Hour clock, and Do Not Disturb in /Settings/desktop.toml.",
+        body = "This resets Light style, Blue accent, 100% display scale, Night Light, Hot Corners, Dock Intellihide, 24-Hour clock, and Do Not Disturb.",
         icon = "dialog-warning",
         cancel_label = "Cancel",
         confirm_label = "Restore Defaults",

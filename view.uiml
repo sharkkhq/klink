@@ -41,11 +41,11 @@
                                         <label class="plug-sub">Do Not Disturb &amp; alerts</label>
                                     </box>
                                 </button>
-                                <button id="plug-applications" class="plug-tile" tooltip="Manage default apps and least-privilege capabilities" on-click="on_open_applications">
+                                <button id="plug-applications" class="plug-tile" tooltip="Manage default apps and app permissions" on-click="on_open_applications">
                                     <icon name="preferences-desktop-applications" size="48"/>
                                     <box class="plug-text">
                                         <label class="plug-title">Applications</label>
-                                        <label class="plug-sub">Defaults &amp; capabilities</label>
+                                        <label class="plug-sub">Default apps &amp; permissions</label>
                                     </box>
                                 </button>
                             </grid>
@@ -54,11 +54,11 @@
                         <box id="cat-hardware" class="cat-section">
                             <label class="cat-heading">Hardware</label>
                             <grid columns="3" gap="12">
-                                <button id="plug-displays" class="plug-tile" tooltip="Configure Retina scale, monitor layout, and Night Light" on-click="on_open_displays">
+                                <button id="plug-displays" class="plug-tile" tooltip="Configure display scale, monitor layout, and Night Light" on-click="on_open_displays">
                                     <icon name="preferences-desktop-display" size="48"/>
                                     <box class="plug-text">
                                         <label class="plug-title">Displays</label>
-                                        <label class="plug-sub">Retina scale &amp; Night Light</label>
+                                        <label class="plug-sub">Display scale &amp; Night Light</label>
                                     </box>
                                 </button>
                                 <button id="plug-keyboard" class="plug-tile" tooltip="Configure keyboard layout, key repeat, and shortcuts" on-click="on_open_keyboard">
@@ -166,7 +166,7 @@
                                             </box>
                                             <box class="thumb-dock thumb-dock-light"/>
                                         </box>
-                                        <label class="style-card-title centered">Default</label>
+                                        <label class="style-card-title centered">Light</label>
                                     </box>
 
                                     <box id="card-dark" class="style-card clickable" on-click="on_style_dark">
@@ -200,7 +200,7 @@
                                 <box class="row between">
                                     <box class="tight grow-col">
                                         <label class="title-3">Accent Color</label>
-                                        <label class="caption">Calibrated 5-shade Aqua contrast palette across every window</label>
+                                        <label class="caption">Highlight color used for buttons, selections, and controls</label>
                                     </box>
                                     <label id="accent-readout" class="badge">Blue</label>
                                 </box>
@@ -261,14 +261,14 @@
                                 <box class="row between">
                                     <box class="tight grow-col">
                                         <label class="title-3">System Font</label>
-                                        <label id="font-active-info" class="caption">Active: Inter · 5 faces</label>
+                                        <label id="font-active-info" class="caption">Active: Inter</label>
                                     </box>
                                     <box class="row font-header-actions">
                                         <button id="btn-font-default" on-click="on_font_reset_default">Default (Inter)</button>
-                                        <button id="btn-font-refresh" class="flat" icon="view-refresh-symbolic" tooltip="Rescan /System/Fonts, /Settings/Fonts &amp; /Home/Fonts" on-click="on_font_refresh"/>
+                                        <button id="btn-font-refresh" class="flat" icon="view-refresh-symbolic" tooltip="Rescan font folders" on-click="on_font_refresh"/>
                                     </box>
                                 </box>
-                                <label id="font-source-note" class="caption">Scanning /System/Fonts, /Settings/Fonts, and /Home/Fonts</label>
+                                <label id="font-source-note" class="caption">Choose a system font, or add font files to your Fonts folder.</label>
                                 <box id="font-list" class="font-list"/>
                                 <box class="row between row-div font-custom-row">
                                     <text-field id="font-custom-path" class="grow-col" placeholder="/Home/Fonts/Custom.ttf or /System/Fonts/…" on-input="on_font_path_input" on-submit="on_font_path_submit"/>
@@ -302,7 +302,7 @@
                                 <box class="row between">
                                     <box class="tight grow-col">
                                         <label class="title-3">Hide Dock (Intellihide)</label>
-                                        <label id="dock-hide-desc" class="caption">Pelipper hides automatically when overlapped or maximized</label>
+                                        <label id="dock-hide-desc" class="caption">The dock hides automatically when overlapped or maximized</label>
                                     </box>
                                     <switch id="sw-dock-hide" checked="true" on-toggle="on_dock_hide_toggle"/>
                                 </box>
@@ -321,13 +321,13 @@
                                 <box class="row between">
                                     <box class="tight grow-col">
                                         <label class="title-4-strong">Show Workspace Switcher</label>
-                                        <label id="dock-ws-desc" class="caption">Display Multitasking View trigger on the left of Pelipper</label>
+                                        <label id="dock-ws-desc" class="caption">Display Multitasking View trigger on the left of the dock</label>
                                     </box>
                                     <switch id="sw-dock-ws" checked="true" on-toggle="on_dock_ws_toggle"/>
                                 </box>
                                 <box class="row between row-div">
                                     <box class="tight grow-col">
-                                        <label class="title-4-strong">Wingull Dynamic Transparency</label>
+                                        <label class="title-4-strong">Dynamic Top Bar Transparency</label>
                                         <label id="panel-trans-desc" class="caption">Top bar stays translucent over wallpaper and darkens when maximized</label>
                                     </box>
                                     <switch id="sw-panel-trans" checked="true" on-toggle="on_panel_trans_toggle"/>
@@ -341,7 +341,7 @@
                                 <box class="row between">
                                     <box class="tight grow-col">
                                         <label class="title-3">Hot Corners</label>
-                                        <label id="hc-master-desc" class="caption">Move the pointer into a display corner to trigger Porygon actions</label>
+                                        <label id="hc-master-desc" class="caption">Move the pointer into a screen corner to trigger actions</label>
                                     </box>
                                     <switch id="sw-hot-corners" checked="false" on-toggle="on_hot_corners_toggle"/>
                                 </box>
@@ -418,8 +418,8 @@
                             <box class="card">
                                 <box class="row between">
                                     <box class="tight grow-col">
-                                        <label class="title-3">Retina Scale</label>
-                                        <label class="caption">Live Q16.16 pixel-snapped scaling across Porygon and Milotic windows</label>
+                                        <label class="title-3">Display Scale</label>
+                                        <label class="caption">Adjust the size of text and interface elements on your screen</label>
                                     </box>
                                     <label id="scale-readout" class="accent-label">100% (1.0x)</label>
                                 </box>
@@ -479,7 +479,7 @@
                                         <icon name="preferences-desktop-keyboard" size="32"/>
                                         <box class="tight grow-col">
                                             <label class="title-3">English (US)</label>
-                                            <label class="caption">Active Porygon HID seat keymap</label>
+                                            <label class="caption">Active keyboard layout</label>
                                         </box>
                                     </box>
                                     <label class="status-pill-ok">Active</label>
@@ -737,7 +737,7 @@
                                 <icon name="notification-symbolic" size="24"/>
                                 <box class="tight grow-col">
                                     <label class="title-3">Do Not Disturb</label>
-                                    <label id="dnd-desc" class="caption">Notifications appear as subtle banners and sync live with Wingull</label>
+                                    <label id="dnd-desc" class="caption">Notifications appear as subtle banners in the top bar</label>
                                 </box>
                             </box>
                             <switch id="sw-dnd" checked="false" on-toggle="on_dnd_toggle"/>
@@ -833,39 +833,23 @@
                             <label>Active</label>
                         </box>
                     </box>
-
-                    <box class="card">
-                        <label class="title-3">Security &amp; Isolation</label>
-                        <box class="row between">
-                            <label class="dim-label">Network Service</label>
-                            <label>Isolated userspace TCP/IP stack</label>
-                        </box>
-                        <box class="row between row-div">
-                            <label class="dim-label">Transport Security</label>
-                            <label>TLS 1.3 (X25519 + ChaCha20-Poly1305)</label>
-                        </box>
-                        <box class="row between row-div">
-                            <label class="dim-label">App Permissions</label>
-                            <label>Zero ambient sockets in graphical apps</label>
-                        </box>
-                    </box>
                 </box>
             </scroll-view>
 
             <!-- ============================================================ -->
-            <!-- Plug 7: Applications (Defaults | Installed & Capabilities)   -->
+            <!-- Plug 7: Applications (Default Apps | Installed Apps)         -->
             <!-- ============================================================ -->
             <scroll-view id="page-applications" class="page-scroll">
                 <box class="page-clamp">
                     <box class="tab-bar-wrap">
-                        <mode-buttons id="apps-tabs" items="Defaults|Installed Apps &amp; Capabilities" selected="0" on-change="on_apps_tab"/>
+                        <mode-buttons id="apps-tabs" items="Default Apps|Installed Apps" selected="0" on-change="on_apps_tab"/>
                     </box>
 
                     <stack id="apps-stack" active="appstab-defaults">
                         <box id="appstab-defaults" class="tab-pane">
                             <box class="card">
                                 <label class="title-3">Default Applications</label>
-                                <label class="caption">Canonical Emerald .app bundles discovered directly from /Applications</label>
+                                <label class="caption">Choose default applications for common tasks.</label>
                                 <grid columns="2" gap="10">
                                     <box class="default-app-tile">
                                         <icon name="utilities-terminal" size="24"/>
@@ -913,31 +897,45 @@
                                         <icon id="insp-icon" name="preferences-system" size="48"/>
                                         <box class="tight grow-col">
                                             <label id="insp-name" class="title-3">System Settings</label>
-                                            <label id="insp-path" class="caption monospace">/Applications/Settings.app</label>
-                                            <label id="insp-runtime" class="caption">Isolated Kahlua — Own Proc &amp; VmSpace</label>
+                                            <label id="insp-summary" class="caption">Installed Application</label>
                                         </box>
                                     </box>
-                                    <label id="insp-status-pill" class="perm-badge-elevated">Elevated Grants</label>
+                                    <label id="insp-status-pill" class="perm-badge-elevated">Permissions</label>
                                 </box>
-                                <label class="title-4-strong row-div">Base Least-Privilege Grants (Always Enforced)</label>
-                                <grid columns="2" gap="6">
-                                    <label class="slot-chip">Slot 3 · Window Surface (H_APP_WINDOW)</label>
-                                    <label class="slot-chip">Slot 4 · System Fonts RO (H_APP_FONTS)</label>
-                                    <label class="slot-chip">Slot 5 · System Icons RO (H_APP_ICONS)</label>
-                                    <label class="slot-chip">Slot 6 · Own App Bundle RO (H_APP_BUNDLE)</label>
-                                </grid>
                                 <box class="row between row-div">
-                                    <label class="title-4-strong">Declared Extra Capabilities (app.toml)</label>
-                                    <label id="insp-extra-badge" class="perm-badge-elevated">system_settings, storage_folder</label>
+                                    <label class="title-4-strong">Permissions</label>
+                                    <label id="insp-extra-badge" class="perm-badge-elevated">Change system settings, Access files and folders</label>
                                 </box>
-                                <label id="insp-extra-desc" class="caption">Explicitly granted by Emerald policy; zero ambient filesystem or socket access.</label>
+                                <label id="insp-extra-desc" class="caption">Configure system preferences, wallpapers, fonts, and installed apps.</label>
+                                <box id="app-insp-tech" class="tight hidden">
+                                    <box class="row between row-div">
+                                        <label class="dim-label">Bundle Path</label>
+                                        <label id="insp-path" class="monospace">/Applications/Settings.app</label>
+                                    </box>
+                                    <box class="row between row-div">
+                                        <label class="dim-label">Runtime</label>
+                                        <label id="insp-runtime">Kahlua</label>
+                                    </box>
+                                    <box class="row between row-div">
+                                        <label class="dim-label">Base Handle Slots</label>
+                                        <label id="insp-base-slots" class="monospace">Slots 3–6 (Window, Fonts RO, Icons RO, Bundle RO)</label>
+                                    </box>
+                                    <box class="row between row-div">
+                                        <label class="dim-label">Raw app.toml Capabilities</label>
+                                        <label id="insp-raw-caps" class="monospace">system_settings, storage_folder</label>
+                                    </box>
+                                </box>
+                                <box class="row between row-div">
+                                    <label>Show Technical Details</label>
+                                    <switch id="sw-apps-tech" checked="false" on-toggle="on_toggle_tech"/>
+                                </box>
                             </box>
 
                             <box class="card">
                                 <box class="row between">
                                     <box class="tight grow-col">
                                         <label class="title-3">Installed Applications</label>
-                                        <label id="apps-source-note" class="caption">Click any app below to inspect its Job isolation and handle slots</label>
+                                        <label id="apps-source-note" class="caption">Select an app below to view its permissions</label>
                                     </box>
                                     <box class="row tight">
                                         <label id="apps-count-badge" class="badge">0 apps</label>
@@ -960,7 +958,7 @@
                         <icon name="preferences-system-time" size="48"/>
                         <box class="tight grow-col">
                             <label class="title-2">Date &amp; Time</label>
-                            <label id="dt-header-sub" class="caption">24-Hour Clock · UTC · Synced live with Wingull top bar</label>
+                            <label id="dt-header-sub" class="caption">24-Hour Clock · UTC · Synced live with the top bar</label>
                         </box>
                     </box>
 
@@ -968,7 +966,7 @@
                         <box class="row between">
                             <box class="tight grow-col">
                                 <label class="title-3">Time Format</label>
-                                <label id="clock-format-preview" class="caption">24-Hour format (14:30) — synced live with Wingull top bar</label>
+                                <label id="clock-format-preview" class="caption">24-Hour format (14:30) — synced live with the top bar</label>
                             </box>
                             <mode-buttons id="clock-format" items="12-Hour|24-Hour" selected="1" on-change="on_clock_format_change"/>
                         </box>
@@ -979,35 +977,31 @@
                         <box class="row between">
                             <box class="tight grow-col">
                                 <label class="title-4-strong">Show Date in Panel</label>
-                                <label id="show-date-desc" class="caption">Display month and day next to the Wingull top bar clock</label>
+                                <label id="show-date-desc" class="caption">Display month and day next to the top bar clock</label>
                             </box>
                             <switch id="sw-show-date" checked="true" on-toggle="on_show_date_toggle"/>
                         </box>
                         <box class="row between row-div">
                             <box class="tight grow-col">
                                 <label class="title-4-strong">Show Day of Week</label>
-                                <label id="show-weekday-desc" class="caption">Include weekday abbreviation in the Wingull date label</label>
+                                <label id="show-weekday-desc" class="caption">Include weekday abbreviation in the top bar date label</label>
                             </box>
                             <switch id="sw-show-weekday" checked="true" on-toggle="on_show_weekday_toggle"/>
                         </box>
                         <box class="row between row-div">
                             <box class="tight grow-col">
                                 <label class="title-4-strong">Show Week Numbers</label>
-                                <label id="show-weeks-desc" class="caption">Show ISO week numbers in the Wingull Calendar popover</label>
+                                <label id="show-weeks-desc" class="caption">Show ISO week numbers in the Calendar popover</label>
                             </box>
                             <switch id="sw-show-weeks" checked="false" on-toggle="on_show_weeks_toggle"/>
                         </box>
                     </box>
 
                     <box class="card">
-                        <label class="title-3">Time Zone &amp; Clock Source</label>
+                        <label class="title-3">Time Zone</label>
                         <box class="row between">
                             <label class="dim-label">Time Zone</label>
                             <label class="monospace">UTC (UTC+00:00)</label>
-                        </box>
-                        <box class="row between row-div">
-                            <label class="dim-label">Clock Source</label>
-                            <label>Bare-metal RTC / Monotonic Kernel Clock</label>
                         </box>
                     </box>
                 </box>
@@ -1031,18 +1025,7 @@
                                     </box>
                                     <box class="tight grow-col">
                                         <label class="title-2">Ruby OS</label>
-                                        <label id="sys-version" class="caption">Ruby OS 0.1.0 — Emerald Desktop</label>
-                                        <label id="sys-os-summary" class="caption">Bare-metal monolithic kernel · Kyogre Assembly &amp; Hydro</label>
-                                    </box>
-                                </box>
-                            </box>
-
-                            <box class="card">
-                                <box class="row spaced">
-                                    <icon name="emblem-enabled" size="24"/>
-                                    <box class="tight grow-col">
-                                        <label class="title-3">Your system is up to date</label>
-                                        <label class="caption">0 RWX kernel pages · stack_max &lt;= 12 KiB · Dual-arch parity</label>
+                                        <label id="sys-version" class="caption">Ruby OS 0.1.0</label>
                                     </box>
                                 </box>
                             </box>
@@ -1073,10 +1056,6 @@
                                     </box>
                                 </box>
                                 <box class="row between row-div">
-                                    <label class="dim-label">Architecture</label>
-                                    <label id="sys-arch" class="monospace">x86_64</label>
-                                </box>
-                                <box class="row between row-div">
                                     <label class="dim-label">Processor</label>
                                     <label id="sys-cores">1 CPU core</label>
                                 </box>
@@ -1086,14 +1065,36 @@
                                 </box>
                                 <box class="row between row-div">
                                     <label class="dim-label">Graphics</label>
-                                    <label>Porygon Pure-CSD · 12-bit Linear-Light</label>
+                                    <label id="sys-graphics">Standard Graphics</label>
                                 </box>
                                 <box class="tight row-div">
                                     <box class="row between">
-                                        <label class="dim-label">Storage (GeodeFS CoW)</label>
-                                        <label id="sys-storage-text" class="monospace">Ruby HD · 16.0 MiB GeodeFS (GFS) CoW</label>
+                                        <label class="dim-label">Storage</label>
+                                        <label id="sys-storage-text">2.9 MiB used of 16.0 MiB</label>
                                     </box>
                                     <progress-bar id="sys-storage-bar" class="storage-bar" fraction="0.18"/>
+                                </box>
+                                <box id="hw-tech-box" class="tight hidden">
+                                    <box class="row between row-div">
+                                        <label class="dim-label">Architecture</label>
+                                        <label id="sys-arch" class="monospace">x86_64</label>
+                                    </box>
+                                    <box class="row between row-div">
+                                        <label class="dim-label">Kernel</label>
+                                        <label id="sys-kernel" class="monospace">Ruby 0.1.0</label>
+                                    </box>
+                                    <box class="row between row-div">
+                                        <label class="dim-label">Filesystem</label>
+                                        <label id="sys-fs" class="monospace">GeodeFS · 4 KiB blocks</label>
+                                    </box>
+                                    <box class="row between row-div">
+                                        <label class="dim-label">Clock Source</label>
+                                        <label id="sys-clock-src">Hardware RTC</label>
+                                    </box>
+                                </box>
+                                <box class="row between row-div">
+                                    <label>Show Technical Details</label>
+                                    <switch id="sw-hw-tech" checked="false" on-toggle="on_toggle_tech"/>
                                 </box>
                             </box>
                         </box>
