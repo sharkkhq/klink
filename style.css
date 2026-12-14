@@ -104,7 +104,7 @@ button.plug-tile {
 
 button.plug-tile:hover {
     background: @hover-tint;
-    border: 1pt transparent;
+    border: 1pt @border-subtle;
     inner-highlight: none;
     shadow: none;
 }
@@ -250,6 +250,7 @@ button.plug-tile:focus {
 }
 
 .style-card:hover {
+    background: @tab-hover-bg;
     border: 1pt @border-strong;
 }
 
@@ -286,7 +287,7 @@ button.plug-tile:focus {
     width: 28pt;
     height: 28pt;
     border-radius: 14pt;
-    border: 1pt rgba(0, 0, 0, 0.28);
+    border: 1pt @border-subtle;
     shadow: 0pt 1pt 2pt @shadow-subtle;
 }
 
@@ -420,6 +421,7 @@ button.plug-tile:focus {
 }
 
 .wc-order-pill:hover {
+    background: @tab-hover-bg;
     border: 1pt @border-strong;
 }
 
@@ -559,7 +561,7 @@ button.plug-tile:focus {
     justify: between;
     padding: 8pt 10pt;
     gap: 10pt;
-    background: @view-bg;
+    background: @window-bg;
     border: 1pt @border-subtle;
     border-radius: 5pt;
     cursor: pointer;
@@ -637,7 +639,7 @@ button.plug-tile:focus {
     width: 26pt;
     height: 26pt;
     border-radius: 6pt;
-    border: 1pt rgba(0, 0, 0, 0.14);
+    border: 1pt @border-subtle;
 }
 
 .wp-solid-chk {
@@ -661,6 +663,7 @@ button.plug-tile:focus {
 }
 
 .wp-tile:hover {
+    background: @tab-hover-bg;
     border: 1pt @border-strong;
 }
 
@@ -1002,7 +1005,7 @@ button.plug-tile:focus {
     justify: between;
     padding: 8pt 10pt;
     gap: 10pt;
-    background: @view-bg;
+    background: @window-bg;
     border: 1pt @border-subtle;
     border-radius: 5pt;
     cursor: pointer;
