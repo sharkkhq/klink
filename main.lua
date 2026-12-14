@@ -3292,3 +3292,36 @@ sync_appearance_from_desktop()
 refresh_active_font_info()
 refresh_sys_info()
 render_keymap_pane()
+
+-- ---- macOS Global Menu Bar for System Settings (single-instance: hides irrelevant New Window & Edit) ----
+if app and app.menu then
+    app:menu({
+        help = {
+            title = "System Settings Help",
+            sections = {
+                { heading = "Desktop & Appearance", body = "Customize Light/Dark style, Aqua accents, Retina display scaling, wallpapers, fonts, and keyboard layouts with live persistence to /Settings/desktop.toml." },
+            },
+        },
+        standard = {
+            file = {
+                new_window = false,
+            },
+            edit = false,
+            view = {
+                refresh = function()
+                    refresh_sys_info()
+                    refresh_active_font_info()
+                end,
+            },
+        },
+        menus = {
+            {
+                id = "panes",
+                title = "Panes",
+                items = {
+                    { id = "home", label = "All Settings", shortcut = "Alt+Left", on_action = function() if on_back_home then on_back_home() end end },
+                },
+            },
+        },
+    })
+end
