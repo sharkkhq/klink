@@ -28,6 +28,17 @@ local clock_24h = 1
 local dnd_enabled = 0
 local natural_scroll = 1
 local reduce_motion = 0
+local win_ctrl_side = 0
+local win_ctrl_order = 0
+
+local win_order_labels = {
+    "Close · Minimize · Maximize",
+    "Minimize · Maximize · Close",
+    "Close · Maximize · Minimize",
+    "Maximize · Minimize · Close",
+    "Minimize · Close · Maximize",
+    "Maximize · Close · Minimize"
+}
 
 -- Live hardware EDID display telemetry (synced from ui_sys_info)
 local disp_name = "Primary Display"
@@ -126,6 +137,9 @@ local search_index = {
     { title = "Dark Style", crumb = "Desktop → Appearance → Style", keywords = "dark theme night mode black style appearance", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
     { title = "Dim Wallpaper With Dark Style", crumb = "Desktop → Appearance → Style", keywords = "dim wallpaper dark scrim", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
     { title = "Accent Color", crumb = "Desktop → Appearance → Accent Color", keywords = "accent color aqua blue purple pink red orange yellow green graphite palette tint", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
+    { title = "Window Controls", crumb = "Desktop → Appearance → Window Controls", keywords = "window controls buttons close minimize maximize traffic lights header bar left right", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
+    { title = "Position", crumb = "Desktop → Appearance → Window Controls", keywords = "window controls position side left right header bar buttons", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
+    { title = "Button Order", crumb = "Desktop → Appearance → Window Controls", keywords = "window controls button order close minimize maximize traffic lights", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
     { title = "Text Size", crumb = "Desktop → Appearance → Text & Motion", keywords = "text size scale default large larger accessibility readability", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
     { title = "System Font", crumb = "Desktop → Appearance → System Font", keywords = "system font typeface typography family inter ttf otf woff glyf custom font file", icon = "preferences-desktop-font", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
     { title = "Reduce Motion", crumb = "Desktop → Appearance → Text & Motion", keywords = "reduce motion animations accessibility", icon = "preferences-desktop", page = "page-desktop", page_title = "Desktop", stack_id = "desktop-stack", tab_id = "dtab-appearance", tabs_id = "desktop-tabs", tab_idx = 0 },
@@ -354,6 +368,7 @@ local update_dock_preview
 local update_hc_preview
 local update_display_card
 local update_night_light_preview
+local apply_win_ctrl_ui
 
 -- ============================================================================
 -- Navigation & Deep Search Engine
@@ -644,7 +659,9 @@ update_style_previews = function()
         accent = current_accent,
         dim_wallpaper = false,
         panel_transparent = panel_trans,
-        dock_show_ws = dock_show_ws
+        dock_show_ws = dock_show_ws,
+        win_btn_side = win_ctrl_side,
+        win_btn_order = win_ctrl_order
     })
     ui_set_preview("thumb-dark-cv", {
         scene = "style",
@@ -652,7 +669,9 @@ update_style_previews = function()
         accent = current_accent,
         dim_wallpaper = dim_wallpaper,
         panel_transparent = panel_trans,
-        dock_show_ws = dock_show_ws
+        dock_show_ws = dock_show_ws,
+        win_btn_side = win_ctrl_side,
+        win_btn_order = win_ctrl_order
     })
 end
 
@@ -670,7 +689,9 @@ update_wp_hero_preview = function()
         wallpaper_fit = fit_str,
         dim_wallpaper = dim_wallpaper,
         panel_transparent = panel_trans,
-        dock_show_ws = dock_show_ws
+        dock_show_ws = dock_show_ws,
+        win_btn_side = win_ctrl_side,
+        win_btn_order = win_ctrl_order
     })
 end
 
@@ -1068,10 +1089,45 @@ local function parse_toml_val(content, key)
     return nil
 end
 
-sync_wallpaper_from_toml = function()
+sync_wallpaper_from_toml = function(sync_wc)
     if ui_read_file == nil then return end
     local content = ui_read_file("/Settings/desktop.toml")
     if content == nil or content == "" then return end
+
+    if sync_wc then
+        local side_v = parse_toml_val(content, "window_buttons_side")
+        local parsed_side = win_ctrl_side
+        if side_v ~= nil then
+            local ls = string.lower(side_v)
+            if ls == "right" or ls == "1" then
+                parsed_side = 1
+            elseif ls == "left" or ls == "0" then
+                parsed_side = 0
+            end
+        end
+
+        local order_v = parse_toml_val(content, "window_buttons_order")
+        local parsed_order = win_ctrl_order
+        if order_v ~= nil then
+            local lo = string.lower(order_v)
+            if lo == "close,minimize,maximize" or lo == "0" then
+                parsed_order = 0
+            elseif lo == "minimize,maximize,close" or lo == "1" then
+                parsed_order = 1
+            elseif lo == "close,maximize,minimize" or lo == "2" then
+                parsed_order = 2
+            elseif lo == "maximize,minimize,close" or lo == "3" then
+                parsed_order = 3
+            elseif lo == "minimize,close,maximize" or lo == "4" then
+                parsed_order = 4
+            elseif lo == "maximize,close,minimize" or lo == "5" then
+                parsed_order = 5
+            end
+        end
+        if side_v ~= nil or order_v ~= nil then
+            apply_win_ctrl_ui(parsed_side, parsed_order)
+        end
+    end
 
     local fit_v = parse_toml_val(content, "wallpaper_fit")
     if fit_v ~= nil then
@@ -2020,7 +2076,9 @@ update_display_card = function()
             show_bezel = true,
             theme = (current_theme == 1) and "dark" or "light",
             accent = current_accent,
-            display_scale = scale_pct_nums[current_scale_idx + 1] or 100
+            display_scale = scale_pct_nums[current_scale_idx + 1] or 100,
+            win_btn_side = win_ctrl_side,
+            win_btn_order = win_ctrl_order
         })
     end
 end
@@ -2076,7 +2134,9 @@ update_night_light_preview = function()
     ui_set_preview("nl-preview-cv", {
         scene = "night_light",
         accent = current_accent,
-        night_light_level = night_light_enabled and (night_light_warmth or 50) or 0
+        night_light_level = night_light_enabled and (night_light_warmth or 50) or 0,
+        win_btn_side = win_ctrl_side,
+        win_btn_order = win_ctrl_order
     })
 end
 
@@ -2143,7 +2203,9 @@ update_hc_preview = function()
         hc_tr = (corner_state.tr or 1) - 1,
         hc_bl = (corner_state.bl or 1) - 1,
         hc_br = (corner_state.br or 1) - 1,
-        hc_demo_corner = hc_demo_corner
+        hc_demo_corner = hc_demo_corner,
+        win_btn_side = win_ctrl_side,
+        win_btn_order = win_ctrl_order
     })
 end
 
@@ -2194,7 +2256,9 @@ update_dock_preview = function()
         dock_icon_size = dock_icon_size,
         dock_show_ws = dock_show_ws,
         dim_wallpaper = dim_wallpaper,
-        animate = true
+        animate = true,
+        win_btn_side = win_ctrl_side,
+        win_btn_order = win_ctrl_order
     })
 end
 
@@ -2305,8 +2369,27 @@ local function apply_reduce_motion_ui(val)
     end
 end
 
+apply_win_ctrl_ui = function(side, order)
+    if side ~= 1 then side = 0 end
+    if order == nil or order < 0 or order > 5 then order = 0 end
+    win_ctrl_side = side
+    win_ctrl_order = order
+    ui_set_value("win-btn-side", win_ctrl_side)
+    ui_set_text("win-order-readout", win_order_labels[win_ctrl_order + 1] or "Close · Minimize · Maximize")
+    for i = 0, 5 do
+        ui_set_class("wc-order-" .. tostring(i), "wc-order-active", i == win_ctrl_order)
+    end
+    update_style_previews()
+    update_wp_hero_preview()
+    update_dock_preview()
+    update_hc_preview()
+    update_display_card()
+    update_night_light_preview()
+end
+
 sync_appearance_from_desktop = function()
     is_syncing = true
+    local got_live_wc = false
     local info = ui_sys_info()
     if info ~= nil then
         if info.theme ~= nil then
@@ -2345,9 +2428,20 @@ sync_appearance_from_desktop = function()
         if info.reduce_motion ~= nil then
             apply_reduce_motion_ui(info.reduce_motion)
         end
+        local info_side = info.win_ctrl_side
+        if info_side == nil then info_side = info.win_btn_side end
+        local info_order = info.win_ctrl_order
+        if info_order == nil then info_order = info.win_btn_order end
+        if info_side ~= nil or info_order ~= nil then
+            got_live_wc = true
+            apply_win_ctrl_ui(
+                (info_side ~= nil) and info_side or win_ctrl_side,
+                (info_order ~= nil) and info_order or win_ctrl_order
+            )
+        end
         apply_display_info(info)
     end
-    sync_wallpaper_from_toml()
+    sync_wallpaper_from_toml(not got_live_wc)
     update_style_previews()
     update_wp_hero_preview()
     update_dock_preview()
@@ -2497,6 +2591,39 @@ function on_accent_4() select_accent(4) end
 function on_accent_5() select_accent(5) end
 function on_accent_6() select_accent(6) end
 function on_accent_7() select_accent(7) end
+
+function on_win_side_change(idx)
+    if is_syncing then return end
+    local side = (idx == 1) and 1 or 0
+    local order = win_ctrl_order
+    if side == 1 and order == 0 then
+        order = 1
+    elseif side == 0 and (order == 1 or order == 3) then
+        order = 0
+    end
+    apply_win_ctrl_ui(side, order)
+    if ui_set_prefs ~= nil then
+        ui_set_prefs({ win_ctrl_side = win_ctrl_side, win_ctrl_order = win_ctrl_order })
+    end
+    ui_show_toast("Window controls: " .. ((win_ctrl_side == 1) and "Right" or "Left"))
+end
+
+local function select_wc_order(idx)
+    if is_syncing then return end
+    if idx == nil or idx < 0 or idx > 5 then idx = 0 end
+    apply_win_ctrl_ui(win_ctrl_side, idx)
+    if ui_set_prefs ~= nil then
+        ui_set_prefs({ win_ctrl_side = win_ctrl_side, win_ctrl_order = win_ctrl_order })
+    end
+    ui_show_toast("Button order: " .. (win_order_labels[win_ctrl_order + 1] or "Close · Minimize · Maximize"))
+end
+
+function on_wc_order_0() select_wc_order(0) end
+function on_wc_order_1() select_wc_order(1) end
+function on_wc_order_2() select_wc_order(2) end
+function on_wc_order_3() select_wc_order(3) end
+function on_wc_order_4() select_wc_order(4) end
+function on_wc_order_5() select_wc_order(5) end
 
 function on_text_size_change(idx)
     if is_syncing then return end
@@ -3086,6 +3213,7 @@ function on_confirm_restore_defaults()
     apply_dnd_ui(0)
     apply_natural_scroll_ui(1)
     apply_reduce_motion_ui(0)
+    apply_win_ctrl_ui(0, 0)
     dim_wallpaper = false
     ui_set_checked("sw-dim-wallpaper", false)
     ui_set_text("dim-wp-desc", "Subtly darken wallpaper backdrop while Dark style is active")
@@ -3106,7 +3234,7 @@ function on_confirm_restore_defaults()
     ui_set_appearance(0, 0, 65536)
     ui_set_prefs(0, 0, 1, -1, 1, 0, 48, 0, 1, 0)
     if ui_set_prefs ~= nil then
-        ui_set_prefs({ dim_wallpaper = false })
+        ui_set_prefs({ dim_wallpaper = false, win_ctrl_side = 0, win_ctrl_order = 0 })
     end
     if ui_set_wallpaper ~= nil then
         if ui_set_wallpaper("default:auto", 0) then

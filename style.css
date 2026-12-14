@@ -240,9 +240,9 @@ button.plug-tile:focus {
     display: flex;
     direction: column;
     align: center;
-    padding: 10pt;
+    padding: 9pt;
     gap: 6pt;
-    width: 220pt;
+    width: 254pt;
     background: @window-bg;
     border: 1pt @border-subtle;
     border-radius: 8pt;
@@ -256,7 +256,7 @@ button.plug-tile:focus {
 .style-card.style-card-active,
 .style-card.style-card-active:hover {
     border: 2pt @accent-border;
-    padding: 9pt;
+    padding: 8pt;
 }
 
 .style-card-title {
@@ -266,7 +266,7 @@ button.plug-tile:focus {
 
 .style-preview-cv {
     width: 100%;
-    height: 112pt;
+    height: 148pt;
     border-radius: 6pt;
     border: 1pt @border-subtle;
 }
@@ -397,6 +397,58 @@ button.plug-tile:focus {
 }
 
 .ap-input-txt {
+    font-size: 11pt;
+    color: @text-primary;
+}
+
+/* Window Controls Position & Button Order Pills */
+
+.wc-order-grid {
+    margin: 4pt 0pt 0pt 0pt;
+}
+
+.wc-order-pill {
+    display: flex;
+    direction: row;
+    align: center;
+    gap: 6pt;
+    padding: 7pt 9pt;
+    border-radius: 7pt;
+    background: @sidebar-bg;
+    border: 1pt @border-subtle;
+    cursor: pointer;
+}
+
+.wc-order-pill:hover {
+    border: 1pt @border-strong;
+}
+
+.wc-order-pill.wc-order-active,
+.wc-order-pill.wc-order-active:hover {
+    background: @accent-bg;
+    border: 1pt @accent-border;
+}
+
+.wc-dots {
+    display: flex;
+    direction: row;
+    align: center;
+    gap: 4pt;
+    shrink: 0;
+}
+
+.wc-dot {
+    width: 9pt;
+    height: 9pt;
+    border-radius: 5pt;
+    shrink: 0;
+}
+
+.wc-dot-close { background: #FF5F57; border: 1pt #E0443E; }
+.wc-dot-min   { background: #FEBC2E; border: 1pt #DEA123; }
+.wc-dot-max   { background: #28C840; border: 1pt #1AAB29; }
+
+.wc-pill-lbl {
     font-size: 11pt;
     color: @text-primary;
 }
@@ -532,7 +584,7 @@ button.plug-tile:focus {
 
 .wp-hero-cv {
     width: 100%;
-    height: 156pt;
+    height: 196pt;
     border-radius: 8pt;
     border: 1pt @border-subtle;
 }
@@ -671,7 +723,7 @@ button.plug-tile:focus {
 
 .dock-preview-cv {
     width: 100%;
-    height: 148pt;
+    height: 192pt;
     border-radius: 8pt;
     border: 1pt @border-subtle;
 }
@@ -680,7 +732,7 @@ button.plug-tile:focus {
 
 .hc-preview-cv {
     width: 100%;
-    height: 164pt;
+    height: 196pt;
 }
 
 .hc-corner-card {
@@ -754,7 +806,7 @@ button.plug-tile:focus {
 
 .disp-preview-cv {
     width: 100%;
-    height: 176pt;
+    height: 204pt;
 }
 
 .disp-caption-row {
@@ -765,7 +817,7 @@ button.plug-tile:focus {
 
 .nl-preview-cv {
     width: 100%;
-    height: 138pt;
+    height: 184pt;
     border-radius: 8pt;
     border: 1pt @border-subtle;
 }
