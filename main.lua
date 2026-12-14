@@ -3293,20 +3293,31 @@ refresh_active_font_info()
 refresh_sys_info()
 render_keymap_pane()
 
--- ---- macOS Global Menu Bar for System Settings (single-instance: hides irrelevant New Window & Edit) ----
+-- ---- macOS Global Menu Bar for System Settings (single-window: Settings IS Preferences) ----
 if app and app.menu then
     app:menu({
+        single_window = true,
         help = {
             title = "System Settings Help",
             sections = {
                 { heading = "Desktop & Appearance", body = "Customize Light/Dark style, Aqua accents, Retina display scaling, wallpapers, fonts, and keyboard layouts with live persistence to /Settings/desktop.toml." },
+                { heading = "Quick Navigation", body = "Use Edit -> Find Settings... (Ctrl+F) to search across all settings, or jump directly to any pane from the Panes menu. Press Alt+Left to return to All Settings." },
             },
         },
         standard = {
-            file = {
-                new_window = false,
+            preferences = false,
+            edit = {
+                find = {
+                    label = "Find Settings...",
+                    shortcut = "Ctrl+F",
+                    on_action = function()
+                        if active_page ~= "page-home" then
+                            on_back_home()
+                        end
+                        ui_focus("settings-search")
+                    end,
+                },
             },
-            edit = false,
             view = {
                 refresh = function()
                     refresh_sys_info()
@@ -3319,7 +3330,20 @@ if app and app.menu then
                 id = "panes",
                 title = "Panes",
                 items = {
-                    { id = "home", label = "All Settings", shortcut = "Alt+Left", on_action = function() if on_back_home then on_back_home() end end },
+                    { id = "home",          label = "All Settings",     shortcut = "Alt+Left", on_action = on_back_home },
+                    { separator = true },
+                    { id = "desktop",       label = "Desktop",          on_action = on_open_desktop },
+                    { id = "notifications", label = "Notifications",    on_action = on_open_notifications },
+                    { id = "applications",  label = "Applications",     on_action = on_open_applications },
+                    { id = "displays",      label = "Displays",         on_action = on_open_displays },
+                    { id = "keyboard",      label = "Keyboard",         on_action = on_open_keyboard },
+                    { id = "mouse",         label = "Mouse & Touchpad", on_action = on_open_mouse },
+                    { id = "sound",         label = "Sound",            on_action = on_open_sound },
+                    { id = "power",         label = "Power",            on_action = on_open_power },
+                    { id = "network",       label = "Network",          on_action = on_open_network },
+                    { id = "datetime",      label = "Date & Time",      on_action = on_open_datetime },
+                    { id = "users",         label = "Users & Accounts", on_action = on_open_users },
+                    { id = "system",        label = "System",           on_action = on_open_system },
                 },
             },
         },
