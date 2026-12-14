@@ -228,7 +228,281 @@ button.plug-tile:focus {
     gap: 12pt;
 }
 
-/* ---- Desktop Plug: 2-Window Style Previews, 8 Aqua Swatches, Wallpapers & Hot Corners ---- */
+/* ---- Shared Miniature Desktop Preview Primitives (.mini-*) ---- */
+
+.mini-topbar {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: between;
+    width: 100%;
+    height: 12pt;
+    padding: 0pt 6pt;
+    shrink: 0;
+}
+
+.mini-topbar-light {
+    background: rgba(255, 255, 255, 0.72);
+    border-bottom: 1pt rgba(0, 0, 0, 0.08);
+}
+
+.mini-topbar-dark {
+    background: rgba(16, 20, 28, 0.78);
+    border-bottom: 1pt rgba(255, 255, 255, 0.08);
+}
+
+.mini-topbar-solid-light {
+    background: #EFEFEF;
+    border-bottom: 1pt rgba(0, 0, 0, 0.14);
+}
+
+.mini-topbar-solid-dark {
+    background: #14171E;
+    border-bottom: 1pt rgba(255, 255, 255, 0.10);
+}
+
+.mini-bar-pill {
+    width: 24pt;
+    height: 4pt;
+    border-radius: 2pt;
+}
+
+.mini-bar-pill-mid {
+    width: 16pt;
+    height: 4pt;
+    border-radius: 2pt;
+}
+
+.mini-bar-pill-light { background: rgba(30, 30, 30, 0.45); }
+.mini-bar-pill-dark  { background: rgba(255, 255, 255, 0.65); }
+
+.mini-bar-txt {
+    font-size: 8pt;
+    font-weight: semibold;
+}
+
+.mini-bar-txt-light { color: #222222; }
+.mini-bar-txt-dark  { color: rgba(255, 255, 255, 0.92); }
+
+.mini-bar-dots {
+    gap: 3pt;
+    align: center;
+}
+
+.mini-dot {
+    width: 4pt;
+    height: 4pt;
+    border-radius: 2pt;
+}
+
+.mini-dot-light { background: rgba(30, 30, 30, 0.45); }
+.mini-dot-dark  { background: rgba(255, 255, 255, 0.75); }
+
+.mini-hdr {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: between;
+    width: 100%;
+    height: 11pt;
+    padding: 0pt 5pt;
+    shrink: 0;
+}
+
+.mini-hdr-light {
+    background: #EAEAEA;
+    border-bottom: 1pt rgba(0, 0, 0, 0.10);
+}
+
+.mini-hdr-dark {
+    background: #383838;
+    border-bottom: 1pt rgba(0, 0, 0, 0.30);
+}
+
+.mini-win-dot {
+    width: 4pt;
+    height: 4pt;
+    border-radius: 2pt;
+}
+
+.mini-win-dot-light { background: rgba(0, 0, 0, 0.28); }
+.mini-win-dot-dark  { background: rgba(255, 255, 255, 0.34); }
+
+.mini-hdr-title {
+    width: 28pt;
+    height: 3pt;
+    border-radius: 2pt;
+}
+
+.mini-hdr-title-light { background: rgba(0, 0, 0, 0.24); }
+.mini-hdr-title-dark  { background: rgba(255, 255, 255, 0.30); }
+
+.mini-win-split {
+    display: flex;
+    direction: row;
+    grow: 1;
+    width: 100%;
+}
+
+.mini-side {
+    display: flex;
+    direction: column;
+    width: 32pt;
+    padding: 4pt 3pt;
+    gap: 3pt;
+    shrink: 0;
+}
+
+.mini-side-light {
+    background: #F1F1F1;
+    border-right: 1pt rgba(0, 0, 0, 0.08);
+}
+
+.mini-side-dark {
+    background: #232323;
+    border-right: 1pt rgba(255, 255, 255, 0.08);
+}
+
+.mini-side-act {
+    display: flex;
+    direction: row;
+    align: center;
+    height: 7pt;
+    padding: 0pt 3pt;
+    border-radius: 2pt;
+    background: @accent-bg;
+}
+
+.mini-side-act-bar {
+    width: 16pt;
+    height: 3pt;
+    border-radius: 2pt;
+    background: @accent;
+}
+
+.mini-side-row {
+    width: 18pt;
+    height: 3pt;
+    margin: 1pt 0pt 0pt 3pt;
+    border-radius: 2pt;
+}
+
+.mini-side-row-light { background: #CFCFCF; }
+.mini-side-row-dark  { background: #4A4A4A; }
+
+.mini-win-main {
+    display: flex;
+    direction: column;
+    justify: between;
+    grow: 1;
+    padding: 5pt 6pt;
+    gap: 4pt;
+}
+
+.mini-line {
+    width: 58pt;
+    height: 4pt;
+    border-radius: 2pt;
+}
+
+.mini-line-sm {
+    width: 38pt;
+    height: 4pt;
+    border-radius: 2pt;
+}
+
+.mini-line-light { background: #D4D4D4; }
+.mini-line-dark  { background: #4E4E4E; }
+
+.mini-ctrl-row {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: between;
+    gap: 4pt;
+}
+
+.mini-sw {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: end;
+    width: 16pt;
+    height: 8pt;
+    padding: 1pt;
+    border-radius: 4pt;
+    background: @accent;
+}
+
+.mini-sw-knob {
+    width: 6pt;
+    height: 6pt;
+    border-radius: 3pt;
+    background: #FFFFFF;
+}
+
+.mini-btn-accent {
+    width: 24pt;
+    height: 8pt;
+    border-radius: 3pt;
+    background: @accent;
+}
+
+.mini-dock-wrap {
+    display: flex;
+    direction: row;
+    justify: center;
+    width: 100%;
+    padding: 0pt 0pt 4pt 0pt;
+}
+
+.mini-dock {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: center;
+    padding: 2pt 5pt;
+    gap: 4pt;
+    border-radius: 5pt;
+}
+
+.mini-dock-light {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1pt rgba(0, 0, 0, 0.12);
+}
+
+.mini-dock-dark {
+    background: rgba(26, 30, 38, 0.84);
+    border: 1pt rgba(255, 255, 255, 0.14);
+}
+
+.mini-ic-col {
+    display: flex;
+    direction: column;
+    align: center;
+    gap: 1pt;
+}
+
+.mini-ic {
+    width: 8pt;
+    height: 8pt;
+    border-radius: 2pt;
+}
+
+.mini-run-dot {
+    width: 3pt;
+    height: 2pt;
+    border-radius: 1pt;
+    background: @accent;
+}
+
+.mini-ic-blue   { background: #3689E6; }
+.mini-ic-orange { background: #F37329; }
+.mini-ic-green  { background: #68B723; }
+.mini-ic-purple { background: #A56DE2; }
+.mini-ic-red    { background: #DE3E80; }
+
+/* ---- Desktop Plug: 2-Window Style Previews, Accent Strip, Text & Font Previews ---- */
 
 .style-cards {
     gap: 16pt;
@@ -270,7 +544,7 @@ button.plug-tile:focus {
     justify: between;
     align: center;
     width: 196pt;
-    height: 104pt;
+    height: 112pt;
     border-radius: 5pt;
     overflow: clip;
     border: 1pt @border-subtle;
@@ -288,44 +562,41 @@ button.plug-tile:focus {
     background: linear-gradient(vertical, #0D121A, #161F2D);
 }
 
-.thumb-bar {
-    width: 100%;
-    height: 10pt;
-}
-
-.thumb-bar-light {
-    background: rgba(255, 255, 255, 0.62);
-}
-
-.thumb-bar-dark {
-    background: rgba(16, 20, 28, 0.84);
-}
-
 .thumb-stage {
     display: flex;
     direction: row;
     align: center;
     justify: center;
     width: 100%;
-    padding: 0pt 10pt;
+    padding: 0pt 8pt;
     gap: 6pt;
 }
 
 .thumb-win-back {
-    width: 58pt;
+    width: 48pt;
     height: 50pt;
     border-radius: 4pt;
-    shadow: 0pt 2pt 4pt rgba(0, 0, 0, 0.22);
+    shadow: 0pt 2pt 4pt rgba(0, 0, 0, 0.18);
+}
+
+.thumb-win-back-light {
+    background: #EBEBEB;
+    border: 1pt rgba(0, 0, 0, 0.14);
+}
+
+.thumb-win-back-dark {
+    background: #242424;
+    border: 1pt rgba(255, 255, 255, 0.10);
 }
 
 .thumb-win-front {
     display: flex;
     direction: column;
-    width: 104pt;
-    height: 58pt;
+    width: 116pt;
+    height: 62pt;
     border-radius: 4pt;
     overflow: clip;
-    shadow: 0pt 2pt 6pt rgba(0, 0, 0, 0.28);
+    shadow: 0pt 2pt 6pt rgba(0, 0, 0, 0.26);
 }
 
 .thumb-win-light {
@@ -338,70 +609,7 @@ button.plug-tile:focus {
     border: 1pt rgba(255, 255, 255, 0.14);
 }
 
-.thumb-hdr {
-    width: 100%;
-    height: 12pt;
-}
-
-.thumb-hdr-light {
-    background: #EAEAEA;
-    border-bottom: 1pt rgba(0, 0, 0, 0.10);
-}
-
-.thumb-hdr-dark {
-    background: #383838;
-    border-bottom: 1pt rgba(0, 0, 0, 0.30);
-}
-
-.thumb-body {
-    display: flex;
-    direction: column;
-    padding: 6pt;
-    gap: 5pt;
-}
-
-.thumb-line {
-    width: 72pt;
-    height: 5pt;
-    border-radius: 3pt;
-}
-
-.thumb-line-light {
-    background: #D6D6D6;
-}
-
-.thumb-line-dark {
-    background: #4E4E4E;
-}
-
-.thumb-line-short {
-    width: 40pt;
-    height: 5pt;
-    border-radius: 3pt;
-}
-
-.thumb-accent {
-    background: @accent;
-}
-
-.thumb-dock {
-    width: 76pt;
-    height: 10pt;
-    margin: 0pt 0pt 4pt 0pt;
-    border-radius: 4pt;
-}
-
-.thumb-dock-light {
-    background: rgba(255, 255, 255, 0.74);
-    border: 1pt rgba(0, 0, 0, 0.12);
-}
-
-.thumb-dock-dark {
-    background: rgba(34, 34, 34, 0.82);
-    border: 1pt rgba(255, 255, 255, 0.14);
-}
-
-/* 8 Circular Aqua Accent Swatches */
+/* 8 Circular Aqua Accent Swatches + Live Accent Control Strip */
 
 .swatch-row {
     gap: 14pt;
@@ -449,7 +657,176 @@ button.plug-tile:focus {
 .swatch-green { background: #68B723; }
 .swatch-graphite { background: #485A6C; }
 
-/* System Font Picker */
+.accent-preview-strip {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: between;
+    gap: 8pt;
+}
+
+.ap-selected {
+    padding: 4pt 10pt;
+    border-radius: 5pt;
+    background: @accent-bg;
+    border: 1pt @accent-border;
+}
+
+.ap-selected-txt {
+    font-size: 11pt;
+    font-weight: semibold;
+    color: @accent-text;
+}
+
+.ap-btn {
+    padding: 4pt 10pt;
+    border-radius: 5pt;
+    background: @accent;
+    border: 1pt @accent-border;
+}
+
+.ap-btn-txt {
+    font-size: 11pt;
+    font-weight: semibold;
+    color: @accent-on-fill;
+}
+
+.ap-switch {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: end;
+    width: 32pt;
+    height: 18pt;
+    padding: 2pt;
+    border-radius: 9pt;
+    background: @accent;
+    shrink: 0;
+}
+
+.ap-switch-knob {
+    width: 14pt;
+    height: 14pt;
+    border-radius: 7pt;
+    background: #FFFFFF;
+}
+
+.ap-track {
+    display: flex;
+    direction: row;
+    width: 72pt;
+    height: 6pt;
+    border-radius: 3pt;
+    background: @trough-bg;
+    overflow: clip;
+    shrink: 0;
+}
+
+.ap-fill {
+    width: 65%;
+    height: 100%;
+    background: @accent;
+}
+
+.ap-input {
+    padding: 3pt 10pt;
+    border-radius: 5pt;
+    background: @view-bg;
+    border: 2pt @accent-focus;
+}
+
+.ap-input-txt {
+    font-size: 11pt;
+    color: @text-primary;
+}
+
+/* Text Size Live Preview Box */
+
+.text-preview-box {
+    display: flex;
+    direction: column;
+    padding: 10pt 12pt;
+    gap: 6pt;
+    background: @sidebar-bg;
+    border: 1pt @border-subtle;
+    border-radius: 6pt;
+}
+
+.tp-title {
+    font-size: 13pt;
+    font-weight: semibold;
+    color: @text-primary;
+}
+
+.tp-title.ts-large  { font-size: 15pt; }
+.tp-title.ts-larger { font-size: 17pt; }
+
+.tp-body {
+    font-size: 12pt;
+    color: @text-secondary;
+    text-overflow: wrap;
+}
+
+.tp-body.ts-large  { font-size: 14pt; }
+.tp-body.ts-larger { font-size: 16pt; }
+
+.tp-cap {
+    font-size: 10pt;
+    color: @text-secondary;
+}
+
+.tp-cap.ts-large  { font-size: 12pt; }
+.tp-cap.ts-larger { font-size: 13pt; }
+
+.tp-btn {
+    padding: 3pt 9pt;
+    border-radius: 5pt;
+    background: @view-bg;
+    border: 1pt @border-strong;
+}
+
+.tp-btn-txt {
+    font-size: 11pt;
+    font-weight: semibold;
+    color: @text-primary;
+}
+
+.tp-btn-txt.ts-large  { font-size: 13pt; }
+.tp-btn-txt.ts-larger { font-size: 14pt; }
+
+/* System Font Specimen & Picker */
+
+.font-specimen-card {
+    display: flex;
+    direction: column;
+    padding: 10pt 12pt;
+    gap: 6pt;
+    background: @sidebar-bg;
+    border: 1pt @border-subtle;
+    border-radius: 6pt;
+}
+
+.font-spec-hero {
+    font-size: 20pt;
+    font-weight: semibold;
+    color: @text-primary;
+}
+
+.font-spec-pangram {
+    font-size: 12pt;
+    color: @text-secondary;
+    text-overflow: wrap;
+}
+
+.font-spec-weights {
+    gap: 12pt;
+    align: center;
+}
+
+.fsw-reg  { font-size: 11pt; font-weight: regular;  color: @text-primary; }
+.fsw-semi { font-size: 11pt; font-weight: semibold; color: @text-primary; }
+.fsw-bold { font-size: 11pt; font-weight: bold;     color: @text-primary; }
+.fsw-mono { font-size: 11pt; font-family: mono;     color: @text-secondary; }
 
 .font-header-actions {
     gap: 6pt;
@@ -490,14 +867,113 @@ button.plug-tile:focus {
     gap: 8pt;
 }
 
-/* Wallpaper Gallery Tiles */
+/* Wallpaper Live Hero, Solid Swatches & Decoded Thumbnail Gallery */
+
+.wp-hero-stage {
+    width: 100%;
+    height: 148pt;
+    border-radius: 8pt;
+    overflow: clip;
+    border: 1pt @border-subtle;
+}
+
+.wp-hero-overlay {
+    width: 100%;
+    height: 100%;
+}
+
+.wp-hero-bg {
+    width: 100%;
+    height: 100%;
+}
+
+.wp-matte-light      { background: linear-gradient(vertical, #6EB8F2, #C5E2FA); }
+.wp-matte-dark       { background: linear-gradient(vertical, #161F30, #2D3E5B); }
+.wp-solid-accent     { background: @accent-700; }
+.wp-solid-slate      { background: #1E2430; }
+.wp-solid-midnight   { background: #121826; }
+.wp-solid-ocean      { background: #1B4965; }
+.wp-solid-forest     { background: #1E3A2F; }
+.wp-solid-plum       { background: #3B234A; }
+.wp-solid-terracotta { background: #7C3A2D; }
+.wp-solid-sand       { background: #C8B8A2; }
+.wp-solid-mist       { background: #94A3B8; }
+
+.wp-hero-media {
+    width: 100%;
+    height: 100%;
+}
+
+.wp-hero-dim {
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.24);
+}
+
+.wp-hero-chrome {
+    display: flex;
+    direction: column;
+    justify: between;
+    width: 100%;
+    height: 100%;
+    padding: 0pt;
+}
+
+.wp-hero-mid {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: start;
+    padding: 0pt 0pt 0pt 24pt;
+    grow: 1;
+}
+
+.wp-hero-win {
+    display: flex;
+    direction: column;
+    width: 150pt;
+    height: 76pt;
+    border-radius: 5pt;
+    overflow: clip;
+    shadow: 0pt 3pt 8pt rgba(0, 0, 0, 0.30);
+}
+
+.wp-hero-meta-row {
+    align: center;
+    gap: 10pt;
+}
+
+.wp-solid-row {
+    gap: 10pt;
+    justify: start;
+    margin: 4pt 0pt 2pt 0pt;
+}
+
+.wp-solid-swatch {
+    display: flex;
+    align: center;
+    justify: center;
+    width: 26pt;
+    height: 26pt;
+    border-radius: 6pt;
+    border: 1pt rgba(0, 0, 0, 0.26);
+    inner-highlight: 1pt rgba(255, 255, 255, 0.35);
+}
+
+.wp-solid-swatch:hover {
+    border: 1pt @text-primary;
+}
+
+.wp-solid-active {
+    border: 2pt @accent-border;
+}
 
 .wp-tile {
     display: flex;
     direction: column;
-    align: center;
-    padding: 6pt;
-    gap: 6pt;
+    align: stretch;
+    padding: 5pt;
+    gap: 5pt;
     background: @sidebar-bg;
     border: 1pt @border-subtle;
     border-radius: 8pt;
@@ -510,20 +986,26 @@ button.plug-tile:focus {
 
 .wp-tile.wp-tile-active,
 .wp-tile.wp-tile-active:hover {
-    border: 3pt @accent-border;
+    border: 2pt @accent-border;
     padding: 4pt;
 }
 
-.wp-preview {
-    display: flex;
-    direction: row;
-    align: start;
-    justify: end;
+.wp-thumb-wrap {
     width: 100%;
-    height: 76pt;
-    padding: 6pt;
+    height: 84pt;
     border-radius: 5pt;
+    overflow: clip;
     border: 1pt @border-subtle;
+}
+
+.wp-thumb-vec {
+    width: 100%;
+    height: 84pt;
+}
+
+.wp-preview {
+    width: 100%;
+    height: 84pt;
 }
 
 .wp-preview-day {
@@ -534,45 +1016,195 @@ button.plug-tile:focus {
     background: linear-gradient(vertical, #161F30, #2D3E5B);
 }
 
-.wp-preview-solid {
-    background: @accent-700;
-}
-
 .wp-preview-photo {
     background: linear-gradient(vertical, #3A5A78, #7EA3C2);
 }
 
-.wp-check-badge {
-    display: flex;
+.wp-tile-footer {
     align: center;
-    justify: center;
-    width: 20pt;
-    height: 20pt;
-    border-radius: 10pt;
-    background: @accent;
-    color: @accent-on-fill;
+    padding: 0pt 2pt;
+    gap: 4pt;
 }
 
-.wp-check-icon {
-    color: @accent-on-fill;
+.wp-tile-name {
+    font-size: 11pt;
+    color: @text-primary;
+    text-overflow: ellipsis;
+    grow: 1;
+    shrink: 1;
 }
 
-/* Visual 4-Corner Hot Corners Monitor Diagram */
+.wp-tile-chk {
+    color: @accent;
+    shrink: 0;
+}
 
-.hc-monitor {
+/* Dock & Panel Live Desktop Stage */
+
+.dock-preview-stage {
     display: flex;
     direction: column;
-    padding: 12pt;
-    background: @sidebar-bg;
-    border: 2pt @border-strong;
+    justify: between;
+    width: 100%;
+    height: 126pt;
+    border-radius: 8pt;
+    overflow: clip;
+    border: 1pt @border-subtle;
+    background: linear-gradient(vertical, #3D7EC7, #8FC5F5);
+}
+
+.dock-prev-bar {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: between;
+    width: 100%;
+    height: 14pt;
+    padding: 0pt 8pt;
+    shrink: 0;
+}
+
+.dock-prev-bar-trans {
+    background: rgba(16, 22, 32, 0.34);
+}
+
+.dock-prev-bar-solid {
+    background: #14171E;
+}
+
+.dock-prev-mid {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: center;
+    grow: 1;
+    padding: 4pt 16pt 0pt 16pt;
+}
+
+.dock-prev-win {
+    display: flex;
+    direction: column;
+    width: 180pt;
+    height: 54pt;
+    border-radius: 5pt;
+    overflow: clip;
+    background: #FAFAFA;
+    border: 1pt rgba(0, 0, 0, 0.16);
+    shadow: 0pt 2pt 6pt rgba(0, 0, 0, 0.24);
+}
+
+.dock-prev-win-tall {
+    height: 68pt;
+}
+
+.dock-prev-win-body {
+    display: flex;
+    direction: column;
+    padding: 7pt 10pt;
+    gap: 5pt;
+}
+
+.dock-prev-bottom {
+    display: flex;
+    direction: column;
+    align: center;
+    justify: end;
+    padding: 0pt 0pt 4pt 0pt;
+    gap: 2pt;
+}
+
+.dock-prev-hide-cap {
+    font-size: 9pt;
+    font-weight: semibold;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.dock-prev-dock {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: center;
+    padding: 3pt 7pt;
+    gap: 5pt;
+    border-radius: 6pt;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1pt rgba(0, 0, 0, 0.14);
+}
+
+.dock-prev-dock-hidden {
+    opacity: 0.36;
+}
+
+.dock-prev-icon {
+    border-radius: 3pt;
+}
+
+.dock-prev-ws {
+    background: #485A6C;
+    border: 1pt rgba(255, 255, 255, 0.45);
+}
+
+.dock-sz-sm { width: 10pt; height: 10pt; }
+.dock-sz-md { width: 13pt; height: 13pt; }
+.dock-sz-lg { width: 16pt; height: 16pt; }
+.dock-sz-xl { width: 19pt; height: 19pt; }
+
+/* Visual 4-Corner Hot Corners Bezelled Monitor */
+
+.hc-monitor-wrap {
+    display: flex;
+    direction: column;
+    align: center;
+    width: 100%;
+}
+
+.hc-bezel {
+    display: flex;
+    direction: column;
+    width: 100%;
+    padding: 8pt;
+    background: #1C2026;
+    border: 1pt rgba(255, 255, 255, 0.12);
     border-radius: 10pt;
+    shadow: 0pt 3pt 8pt @shadow-subtle;
+}
+
+.hc-screen {
+    display: flex;
+    direction: column;
+    justify: between;
+    width: 100%;
+    border-radius: 5pt;
+    overflow: clip;
+    background: linear-gradient(vertical, #25364C, #3E5A7A);
+}
+
+.hc-screen-disabled {
+    opacity: 0.52;
+}
+
+.hc-grid-pad {
+    padding: 10pt;
+}
+
+.hc-stand-neck {
+    width: 44pt;
+    height: 12pt;
+    background: #2C313A;
+}
+
+.hc-stand-base {
+    width: 112pt;
+    height: 6pt;
+    border-radius: 3pt;
+    background: #3A404B;
 }
 
 .hc-corner-card {
     display: flex;
     direction: column;
     gap: 8pt;
-    padding: 10pt;
+    padding: 9pt;
     background: @view-bg;
     border: 1pt @border-subtle;
     border-radius: 6pt;
@@ -583,6 +1215,26 @@ button.plug-tile:focus {
     border: 1pt @accent-border;
 }
 
+.hc-act-tl {
+    border-top: 2pt @accent;
+    border-left: 2pt @accent;
+}
+
+.hc-act-tr {
+    border-top: 2pt @accent;
+    border-right: 2pt @accent;
+}
+
+.hc-act-bl {
+    border-bottom: 2pt @accent;
+    border-left: 2pt @accent;
+}
+
+.hc-act-br {
+    border-bottom: 2pt @accent;
+    border-right: 2pt @accent;
+}
+
 .hc-corner-pos {
     font-size: 11pt;
     font-weight: semibold;
@@ -590,9 +1242,9 @@ button.plug-tile:focus {
 }
 
 .hc-pip {
-    width: 12pt;
-    height: 12pt;
-    border-radius: 6pt;
+    width: 10pt;
+    height: 10pt;
+    border-radius: 5pt;
     background: @trough-bg;
     border: 1pt @border-subtle;
 }
@@ -603,18 +1255,28 @@ button.plug-tile:focus {
 }
 
 .corner-btn {
-    min-height: 30pt;
+    min-height: 28pt;
     justify: start;
     padding: 4pt 10pt;
     font-size: 12pt;
 }
 
-/* ---- Displays Plug: Blueberry Monitor Card & Warmth Bar ---- */
+/* ---- Displays Plug: Bezelled Monitor Preview & Night Light Desktop Scene ---- */
 
 .display-canvas {
     align: center;
-    padding: 20pt;
+    padding: 16pt;
     background: @sidebar-bg;
+}
+
+.disp-bezel {
+    display: flex;
+    direction: column;
+    padding: 8pt;
+    background: #1C2026;
+    border: 1pt rgba(255, 255, 255, 0.12);
+    border-radius: 10pt;
+    shadow: 0pt 3pt 8pt @shadow-subtle;
 }
 
 .monitor-blue-card {
@@ -622,12 +1284,11 @@ button.plug-tile:focus {
     direction: column;
     justify: between;
     width: 360pt;
-    height: 148pt;
-    padding: 10pt 12pt;
-    background: linear-gradient(vertical, #8CD5FF, #64BAFF);
-    border: 2pt #3689E6;
-    border-radius: 6pt;
-    shadow: 0pt 2pt 6pt @shadow-subtle;
+    height: 158pt;
+    padding: 8pt 10pt 2pt 10pt;
+    background: linear-gradient(vertical, #8CD5FF, #57AEFA);
+    border: 1pt #3689E6;
+    border-radius: 5pt;
 }
 
 .monitor-badge-text {
@@ -642,19 +1303,118 @@ button.plug-tile:focus {
     align: center;
     justify: center;
     grow: 1;
-    gap: 4pt;
 }
 
-.monitor-blue-title {
-    font-size: 15pt;
-    font-weight: bold;
-    color: #002E99;
+.disp-prev-win {
+    display: flex;
+    direction: column;
+    border-radius: 5pt;
+    overflow: clip;
+    background: #FAFAFA;
+    border: 1pt rgba(0, 0, 0, 0.18);
+    shadow: 0pt 2pt 6pt rgba(0, 0, 0, 0.22);
+}
+
+.disp-prev-win.disp-scale-100 { width: 176pt; height: 64pt; }
+.disp-prev-win.disp-scale-125 { width: 204pt; height: 74pt; }
+.disp-prev-win.disp-scale-150 { width: 232pt; height: 84pt; }
+.disp-prev-win.disp-scale-200 { width: 268pt; height: 94pt; }
+
+.disp-prev-title {
+    font-weight: semibold;
+    color: #222222;
+}
+
+.disp-prev-title.disp-scale-100 { font-size: 8pt; }
+.disp-prev-title.disp-scale-125 { font-size: 9pt; }
+.disp-prev-title.disp-scale-150 { font-size: 10pt; }
+.disp-prev-title.disp-scale-200 { font-size: 12pt; }
+
+.disp-prev-body {
+    display: flex;
+    direction: column;
+    align: center;
+    justify: center;
+    grow: 1;
+    padding: 4pt 8pt;
 }
 
 .monitor-blue-sub {
     font-size: 11pt;
     font-weight: medium;
     color: #0D52BF;
+}
+
+.disp-prev-dock {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: center;
+    border-radius: 5pt;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1pt rgba(0, 0, 0, 0.12);
+}
+
+.disp-prev-dock.disp-scale-100 { padding: 2pt 5pt; gap: 4pt; }
+.disp-prev-dock.disp-scale-125 { padding: 3pt 6pt; gap: 5pt; }
+.disp-prev-dock.disp-scale-150 { padding: 3pt 8pt; gap: 6pt; }
+.disp-prev-dock.disp-scale-200 { padding: 4pt 10pt; gap: 8pt; }
+
+.nl-preview-stage {
+    display: flex;
+    direction: column;
+    justify: between;
+    width: 100%;
+    height: 112pt;
+    border-radius: 8pt;
+    overflow: clip;
+    border: 1pt @border-subtle;
+}
+
+.nl-preview-stage.nl-off    { background: linear-gradient(vertical, #4E93DE, #A9D4FA); }
+.nl-preview-stage.nl-warm-1 { background: linear-gradient(vertical, #6D8CC4, #C8CBAE); }
+.nl-preview-stage.nl-warm-2 { background: linear-gradient(vertical, #8D7E96, #DEC08A); }
+.nl-preview-stage.nl-warm-3 { background: linear-gradient(vertical, #A36864, #E8AB64); }
+.nl-preview-stage.nl-warm-4 { background: linear-gradient(vertical, #A8533E, #E38D44); }
+
+.nl-prev-badge {
+    font-size: 8pt;
+    font-weight: semibold;
+    color: rgba(255, 255, 255, 0.94);
+}
+
+.nl-prev-mid {
+    display: flex;
+    direction: row;
+    align: center;
+    justify: center;
+    grow: 1;
+}
+
+.nl-prev-win {
+    display: flex;
+    direction: column;
+    width: 170pt;
+    height: 60pt;
+    border-radius: 5pt;
+    overflow: clip;
+    border: 1pt rgba(0, 0, 0, 0.16);
+    shadow: 0pt 2pt 6pt rgba(0, 0, 0, 0.24);
+}
+
+.nl-prev-win.nl-off    { background: #FAFAFA; }
+.nl-prev-win.nl-warm-1 { background: #FAF3E3; }
+.nl-prev-win.nl-warm-2 { background: #F7E5C4; }
+.nl-prev-win.nl-warm-3 { background: #F2D29B; }
+.nl-prev-win.nl-warm-4 { background: #E9BA76; }
+
+.nl-prev-win-body {
+    display: flex;
+    direction: column;
+    justify: between;
+    grow: 1;
+    padding: 6pt 8pt;
+    gap: 4pt;
 }
 
 .warmth-bar {
@@ -748,6 +1508,10 @@ button.plug-tile:focus {
     align: center;
     justify: center;
     background: @accent-bg;
+}
+
+.notif-preview-off {
+    opacity: 0.38;
 }
 
 .notif-mini-bubble {
