@@ -1211,7 +1211,7 @@ button.plug-tile:focus {
 }
 
 .hc-corner-active {
-    background: @accent-bg;
+    background: @view-bg;
     border: 1pt @accent-border;
 }
 

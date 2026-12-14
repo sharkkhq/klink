@@ -861,9 +861,9 @@ refresh_wallpapers = function()
     end
 
     if extra > 0 then
-        ui_set_text("wp-source-note", "Scanned /System/Wallpapers & /Home/Pictures (" .. tostring(extra) .. " photos) + bundled backgrounds")
+        ui_set_text("wp-source-note", tostring(extra) .. " photos · System & Home")
     else
-        ui_set_text("wp-source-note", "Bundled backgrounds (drop photos in /System/Wallpapers or /Home/Pictures)")
+        ui_set_text("wp-source-note", "Built-in backgrounds · Add photos to Pictures")
     end
     render_wallpaper_grid()
 end
