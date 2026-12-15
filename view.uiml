@@ -754,9 +754,9 @@
                                 <box class="row between row-div">
                                     <box class="tight grow-col">
                                         <label class="title-4-strong">Natural Scrolling</label>
-                                        <label id="natural-scroll-desc" class="caption">Scrolling moves the content, not the view</label>
+                                        <label id="natural-scroll-desc" class="caption">Traditional wheel direction</label>
                                     </box>
-                                    <switch id="sw-natural-scroll" checked="true" on-toggle="on_natural_scroll_toggle"/>
+                                    <switch id="sw-natural-scroll" checked="false" on-toggle="on_natural_scroll_toggle"/>
                                 </box>
                             </box>
                         </box>

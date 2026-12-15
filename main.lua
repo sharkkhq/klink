@@ -26,7 +26,7 @@ local dim_wallpaper = false
 local text_scale = 0
 local clock_24h = 1
 local dnd_enabled = 0
-local natural_scroll = 1
+local natural_scroll = 0
 local reduce_motion = 0
 local win_ctrl_side = 0
 local win_ctrl_order = 0
@@ -2369,7 +2369,7 @@ local function apply_dnd_ui(val)
 end
 
 local function apply_natural_scroll_ui(val)
-    local enabled = (val == nil) or (val ~= false and val ~= 0)
+    local enabled = (val ~= nil and val ~= false and val ~= 0)
     if enabled then
         natural_scroll = 1
         ui_set_checked("sw-natural-scroll", true)
@@ -3450,7 +3450,7 @@ function on_confirm_restore_defaults()
     apply_text_scale_ui(0)
     apply_clock_24h_ui(1)
     apply_dnd_ui(0)
-    apply_natural_scroll_ui(1)
+    apply_natural_scroll_ui(0)
     apply_reduce_motion_ui(0)
     apply_win_ctrl_ui(0, 0)
     dim_wallpaper = false
@@ -3471,7 +3471,7 @@ function on_confirm_restore_defaults()
     is_syncing = false
 
     ui_set_appearance(0, 0, 65536)
-    ui_set_prefs(0, 0, 1, -1, 1, 0, 48, 0, 1, 0)
+    ui_set_prefs(0, 0, 1, -1, 1, 0, 48, 0, 0, 0)
     if ui_set_prefs ~= nil then
         ui_set_prefs({ dim_wallpaper = false, win_ctrl_side = 0, win_ctrl_order = 0 })
     end
