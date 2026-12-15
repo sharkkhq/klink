@@ -28,12 +28,22 @@
     margin: 2pt 0pt 0pt 0pt;
 }
 
-.hdr-search {
-    width: 196pt;
-    min-width: 150pt;
+.wrap-row {
+    wrap: wrap;
 }
 
-/* ---- Clamped Scrollable Viewports (Home 800pt / Plug 600pt) ---- */
+.cols-1 { grid-columns: repeat(1, 1fr); }
+.cols-2 { grid-columns: repeat(2, 1fr); }
+.cols-3 { grid-columns: repeat(3, 1fr); }
+.cols-4 { grid-columns: repeat(4, 1fr); }
+
+.hdr-search {
+    width: 196pt;
+    min-width: 112pt;
+    shrink: 1;
+}
+
+/* ---- Clamped Scrollable Viewports (Home 1100pt / Plug 700pt) ---- */
 
 .page-scroll {
     align: center;
@@ -43,7 +53,7 @@
     display: flex;
     direction: column;
     width: 100%;
-    max-width: 800pt;
+    max-width: 1100pt;
     padding: 18pt;
     gap: 18pt;
 }
@@ -52,7 +62,7 @@
     display: flex;
     direction: column;
     width: 100%;
-    max-width: 600pt;
+    max-width: 700pt;
     padding: 18pt;
     gap: 12pt;
 }
@@ -242,7 +252,9 @@ button.plug-tile:focus {
     align: center;
     padding: 9pt;
     gap: 6pt;
-    width: 254pt;
+    grow: 1;
+    shrink: 1;
+    min-width: 165pt;
     background: @window-bg;
     border: 1pt @border-subtle;
     border-radius: 8pt;
@@ -277,6 +289,7 @@ button.plug-tile:focus {
 .swatch-row {
     gap: 14pt;
     justify: center;
+    wrap: wrap;
     margin: 6pt 0pt 4pt 0pt;
 }
 
@@ -324,6 +337,7 @@ button.plug-tile:focus {
     direction: row;
     align: center;
     justify: between;
+    wrap: wrap;
     gap: 8pt;
 }
 
@@ -609,6 +623,7 @@ button.plug-tile:focus {
 .wp-solid-row {
     gap: 6pt;
     justify: start;
+    wrap: wrap;
     margin: 4pt 0pt 2pt 0pt;
 }
 
@@ -839,6 +854,7 @@ button.plug-tile:focus {
     direction: row;
     align: center;
     justify: between;
+    gap: 8pt;
     padding: 6pt 10pt;
     background: @sidebar-bg;
     border: 1pt @border-subtle;
@@ -848,6 +864,10 @@ button.plug-tile:focus {
 .shortcut-desc {
     font-size: 12pt;
     color: @text-primary;
+    grow: 1;
+    shrink: 1;
+    overflow: clip;
+    text-overflow: ellipsis;
 }
 
 .keycap {
@@ -1028,6 +1048,8 @@ button.plug-tile:focus {
     align: center;
     gap: 10pt;
     grow: 1;
+    shrink: 1;
+    overflow: clip;
 }
 
 .perm-badge-sandbox {
@@ -1049,7 +1071,16 @@ button.plug-tile:focus {
     border: 1pt @accent-border;
     font-size: 11pt;
     font-weight: semibold;
-    shrink: 0;
+    shrink: 1;
+    overflow: clip;
+    text-overflow: ellipsis;
+}
+
+#insp-base-slots,
+#insp-raw-caps {
+    shrink: 1;
+    overflow: clip;
+    text-overflow: ellipsis;
 }
 
 .os-crest {

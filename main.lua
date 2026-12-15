@@ -866,7 +866,6 @@ local function render_wallpaper_grid()
                     tag = "vector",
                     id = "wp-thumb-" .. tostring(i),
                     class = "wp-thumb-vec hidden",
-                    width = 160,
                     height = 84
                 })
             end
@@ -3285,6 +3284,56 @@ function on_key(key, mods)
 end
 
 -- ============================================================================
+-- Responsive Layout Adaptation (Window Resize Breakpoints)
+-- ============================================================================
+
+local home_grid_ids = { "grid-personal", "grid-hardware", "grid-network", "grid-system" }
+local kb_grid_ids   = { "kb-shortcuts-wm", "kb-shortcuts-apps" }
+local last_home_cols  = nil
+local last_wp_cols    = nil
+local last_kb_cols    = nil
+local last_notif_cols = nil
+
+local function set_grid_cols(id, cols)
+    for c = 1, 4 do
+        ui_remove_class(id, "cols-" .. tostring(c))
+    end
+    ui_add_class(id, "cols-" .. tostring(cols))
+end
+
+function on_resize(w, h)
+    if w == nil or w <= 0 then return end
+
+    local home_cols = (w < 680) and 2 or ((w < 980) and 3 or 4)
+    if home_cols ~= last_home_cols then
+        last_home_cols = home_cols
+        for i = 1, #home_grid_ids do
+            set_grid_cols(home_grid_ids[i], home_cols)
+        end
+    end
+
+    local wp_cols = (w < 600) and 2 or 3
+    if wp_cols ~= last_wp_cols then
+        last_wp_cols = wp_cols
+        set_grid_cols("wp-grid", wp_cols)
+    end
+
+    local kb_cols = (w < 600) and 1 or 2
+    if kb_cols ~= last_kb_cols then
+        last_kb_cols = kb_cols
+        for i = 1, #kb_grid_ids do
+            set_grid_cols(kb_grid_ids[i], kb_cols)
+        end
+    end
+
+    local notif_cols = (w < 540) and 1 or 3
+    if notif_cols ~= last_notif_cols then
+        last_notif_cols = notif_cols
+        set_grid_cols("notif-opts-grid", notif_cols)
+    end
+end
+
+-- ============================================================================
 -- Startup Initialization (Zero IPC Echo Writes; Preserves Dark Mode & Prefs)
 -- ============================================================================
 
@@ -3292,6 +3341,18 @@ sync_appearance_from_desktop()
 refresh_active_font_info()
 refresh_sys_info()
 render_keymap_pane()
+
+local init_w, init_h = 830, 520
+if ui_get_viewport_rect ~= nil then
+    local vr = ui_get_viewport_rect()
+    if vr ~= nil and vr.w ~= nil and vr.w > 0 then
+        init_w = vr.w
+        if vr.h ~= nil and vr.h > 0 then
+            init_h = vr.h
+        end
+    end
+end
+on_resize(init_w, init_h)
 
 -- ---- macOS Global Menu Bar for System Settings (single-window: Settings IS Preferences) ----
 if app and app.menu then
