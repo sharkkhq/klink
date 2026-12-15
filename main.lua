@@ -40,6 +40,32 @@ local win_order_labels = {
     "Maximize · Close · Minimize"
 }
 
+local wc_order_slots = {
+    [0] = { "close", "min", "max" },
+    [1] = { "min", "max", "close" },
+    [2] = { "close", "max", "min" },
+    [3] = { "max", "min", "close" },
+    [4] = { "min", "close", "max" },
+    [5] = { "max", "close", "min" },
+}
+
+local wc_btn_meta = {
+    close = { short = "Close", full = "Close" },
+    min   = { short = "Min",   full = "Minimize" },
+    max   = { short = "Max",   full = "Maximize" },
+}
+
+local wc_drag = {
+    active = false,
+    left_pending = false,
+    timer_armed = false,
+    btn = nil,
+    orig_side = 0,
+    orig_order = 0,
+    preview_side = 0,
+    preview_slots = nil,
+}
+
 -- Live hardware EDID display telemetry (synced from ui_sys_info)
 local disp_name = "Primary Display"
 local disp_w = 0
@@ -2368,16 +2394,65 @@ local function apply_reduce_motion_ui(val)
     end
 end
 
+local function order_to_slots(order)
+    local src = wc_order_slots[order] or wc_order_slots[0]
+    return { src[1], src[2], src[3] }
+end
+
+local function slots_to_order(slots)
+    if slots == nil then return nil end
+    local a, b, c = slots[1], slots[2], slots[3]
+    for ord = 0, 5 do
+        local s = wc_order_slots[ord]
+        if s[1] == a and s[2] == b and s[3] == c then
+            return ord
+        end
+    end
+    return nil
+end
+
+local function slots_to_readout(slots)
+    if slots == nil then return "Close · Minimize · Maximize" end
+    local m1 = wc_btn_meta[slots[1]] or wc_btn_meta.close
+    local m2 = wc_btn_meta[slots[2]] or wc_btn_meta.min
+    local m3 = wc_btn_meta[slots[3]] or wc_btn_meta.max
+    return m1.full .. " · " .. m2.full .. " · " .. m3.full
+end
+
+local function render_wc_titlebar(side, slots, dragging_slot)
+    side = (side == 1) and 1 or 0
+    ui_set_class("wc-dock-left", "hidden", side ~= 0)
+    ui_set_class("wc-dock-right", "hidden", side ~= 1)
+    local active_pfx = (side == 1) and "wc-r-" or "wc-l-"
+    local inactive_pfx = (side == 1) and "wc-l-" or "wc-r-"
+    for i = 1, 3 do
+        local idx_str = tostring(i - 1)
+        local btn = (slots ~= nil and slots[i]) or "close"
+        local meta = wc_btn_meta[btn] or wc_btn_meta.close
+        local dot_id = active_pfx .. "dot-" .. idx_str
+        local lbl_id = active_pfx .. "lbl-" .. idx_str
+        local chip_id = active_pfx .. idx_str
+        ui_set_class(dot_id, "wc-dot-close", btn == "close")
+        ui_set_class(dot_id, "wc-dot-min",   btn == "min")
+        ui_set_class(dot_id, "wc-dot-max",   btn == "max")
+        ui_set_text(lbl_id, meta.short)
+        if ui_set_tooltip ~= nil then
+            ui_set_tooltip(chip_id, "Drag " .. meta.full .. " to reorder")
+        end
+        ui_set_class(chip_id, "wc-chip-dragging", dragging_slot == i)
+        ui_set_class(inactive_pfx .. idx_str, "wc-chip-dragging", false)
+    end
+    local ord = slots_to_order(slots)
+    ui_set_text("win-order-readout", (ord ~= nil and win_order_labels[ord + 1]) or slots_to_readout(slots))
+end
+
 apply_win_ctrl_ui = function(side, order)
     if side ~= 1 then side = 0 end
     if order == nil or order < 0 or order > 5 then order = 0 end
     win_ctrl_side = side
     win_ctrl_order = order
     ui_set_value("win-btn-side", win_ctrl_side)
-    ui_set_text("win-order-readout", win_order_labels[win_ctrl_order + 1] or "Close · Minimize · Maximize")
-    for i = 0, 5 do
-        ui_set_class("wc-order-" .. tostring(i), "wc-order-active", i == win_ctrl_order)
-    end
+    render_wc_titlebar(win_ctrl_side, order_to_slots(win_ctrl_order), nil)
     update_style_previews()
     update_wp_hero_preview()
     update_dock_preview()
@@ -2607,22 +2682,172 @@ function on_win_side_change(idx)
     ui_show_toast("Window controls: " .. ((win_ctrl_side == 1) and "Right" or "Left"))
 end
 
-local function select_wc_order(idx)
-    if is_syncing then return end
-    if idx == nil or idx < 0 or idx > 5 then idx = 0 end
-    apply_win_ctrl_ui(win_ctrl_side, idx)
+local function parse_wc_node(node_id)
+    if type(node_id) ~= "string" or node_id == "" then return nil, nil end
+    if node_id == "wc-l-0" or node_id == "wc-l-dot-0" or node_id == "wc-l-lbl-0" then return 0, 1 end
+    if node_id == "wc-l-1" or node_id == "wc-l-dot-1" or node_id == "wc-l-lbl-1" then return 0, 2 end
+    if node_id == "wc-l-2" or node_id == "wc-l-dot-2" or node_id == "wc-l-lbl-2" then return 0, 3 end
+    if node_id == "wc-r-0" or node_id == "wc-r-dot-0" or node_id == "wc-r-lbl-0" then return 1, 1 end
+    if node_id == "wc-r-1" or node_id == "wc-r-dot-1" or node_id == "wc-r-lbl-1" then return 1, 2 end
+    if node_id == "wc-r-2" or node_id == "wc-r-dot-2" or node_id == "wc-r-lbl-2" then return 1, 3 end
+    if node_id == "wc-zone-left" or node_id == "wc-dock-left" or node_id == "wc-drop-left-lbl" then return 0, nil end
+    if node_id == "wc-zone-right" or node_id == "wc-dock-right" or node_id == "wc-drop-right-lbl" then return 1, nil end
+    return nil, nil
+end
+
+local function find_wc_slot(slots, btn)
+    if slots == nil or btn == nil then return nil end
+    for i = 1, 3 do
+        if slots[i] == btn then return i end
+    end
+    return nil
+end
+
+local function shift_insert_wc_slot(slots, btn, target_slot)
+    if slots == nil or btn == nil or target_slot == nil or target_slot < 1 or target_slot > 3 then
+        return false
+    end
+    local cur = find_wc_slot(slots, btn)
+    if cur == nil or cur == target_slot then
+        return false
+    end
+    table.remove(slots, cur)
+    table.insert(slots, target_slot, btn)
+    return true
+end
+
+local function stop_wc_drag_timer()
+    if wc_drag.timer_armed then
+        wc_drag.timer_armed = false
+        if not wp_thumb_timer_active and ui_set_interval ~= nil then
+            ui_set_interval(0, "")
+        end
+    end
+end
+
+local function arm_wc_drag_timer()
+    if not wp_thumb_timer_active and ui_set_interval ~= nil then
+        wc_drag.timer_armed = true
+        ui_set_interval(200, "on_wc_drag_cancel_tick")
+    end
+end
+
+local function update_wc_drop_zones(preview_side, hot_side)
+    local left_avail = (preview_side == 1)
+    local right_avail = (preview_side == 0)
+    ui_set_class("wc-zone-left", "wc-zone-drop-avail", left_avail)
+    ui_set_class("wc-zone-right", "wc-zone-drop-avail", right_avail)
+    ui_set_class("wc-drop-left-lbl", "hidden", not left_avail)
+    ui_set_class("wc-drop-right-lbl", "hidden", not right_avail)
+    ui_set_class("wc-zone-left", "wc-zone-drop-hot", hot_side == 0)
+    ui_set_class("wc-zone-right", "wc-zone-drop-hot", hot_side == 1)
+end
+
+local function clear_wc_drag_ui()
+    stop_wc_drag_timer()
+    wc_drag.active = false
+    wc_drag.left_pending = false
+    wc_drag.btn = nil
+    wc_drag.preview_slots = nil
+    ui_remove_class("wc-titlebar", "wc-titlebar-dragging")
+    ui_remove_class("wc-zone-left", "wc-zone-drop-avail")
+    ui_remove_class("wc-zone-right", "wc-zone-drop-avail")
+    ui_remove_class("wc-zone-left", "wc-zone-drop-hot")
+    ui_remove_class("wc-zone-right", "wc-zone-drop-hot")
+    ui_add_class("wc-drop-left-lbl", "hidden")
+    ui_add_class("wc-drop-right-lbl", "hidden")
+end
+
+function on_drag_start(node_id, x_pt, y_pt)
+    if drag == nil or drag.start == nil then return end
+    local side, slot = parse_wc_node(node_id)
+    if slot == nil or side ~= win_ctrl_side then return end
+    local slots = order_to_slots(win_ctrl_order)
+    local btn = slots[slot]
+    if btn == nil then return end
+    local meta = wc_btn_meta[btn] or wc_btn_meta.close
+    stop_wc_drag_timer()
+    wc_drag.active = true
+    wc_drag.left_pending = false
+    wc_drag.btn = btn
+    wc_drag.orig_side = win_ctrl_side
+    wc_drag.orig_order = win_ctrl_order
+    wc_drag.preview_side = win_ctrl_side
+    wc_drag.preview_slots = slots
+    ui_add_class("wc-titlebar", "wc-titlebar-dragging")
+    update_wc_drop_zones(wc_drag.preview_side, nil)
+    render_wc_titlebar(wc_drag.preview_side, wc_drag.preview_slots, slot)
+    drag:start({ ["ruby/wc-button"] = wc_drag.btn }, { label = meta.full })
+end
+
+function on_drag_motion(node_id, x_pt, y_pt)
+    if not wc_drag.active then return end
+    wc_drag.left_pending = false
+    stop_wc_drag_timer()
+    local side, target_slot = parse_wc_node(node_id)
+    if side == nil then
+        ui_remove_class("wc-zone-left", "wc-zone-drop-hot")
+        ui_remove_class("wc-zone-right", "wc-zone-drop-hot")
+        return
+    end
+    if side ~= wc_drag.preview_side then
+        wc_drag.preview_side = side
+        update_wc_drop_zones(wc_drag.preview_side, side)
+        local cur_slot = find_wc_slot(wc_drag.preview_slots, wc_drag.btn)
+        render_wc_titlebar(wc_drag.preview_side, wc_drag.preview_slots, cur_slot)
+        return
+    end
+    ui_remove_class("wc-zone-left", "wc-zone-drop-hot")
+    ui_remove_class("wc-zone-right", "wc-zone-drop-hot")
+    if target_slot ~= nil and shift_insert_wc_slot(wc_drag.preview_slots, wc_drag.btn, target_slot) then
+        render_wc_titlebar(wc_drag.preview_side, wc_drag.preview_slots, target_slot)
+    end
+end
+
+function on_drag_leave()
+    if not wc_drag.active then return end
+    ui_remove_class("wc-zone-left", "wc-zone-drop-hot")
+    ui_remove_class("wc-zone-right", "wc-zone-drop-hot")
+    wc_drag.left_pending = true
+    arm_wc_drag_timer()
+end
+
+function on_wc_drag_cancel_tick()
+    stop_wc_drag_timer()
+    if wc_drag.active and wc_drag.left_pending then
+        local orig_side = wc_drag.orig_side
+        local orig_order = wc_drag.orig_order
+        clear_wc_drag_ui()
+        render_wc_titlebar(orig_side, order_to_slots(orig_order), nil)
+    end
+end
+
+function on_drop(offer, x_pt, y_pt)
+    if not wc_drag.active then return end
+    local valid_offer = (offer ~= nil and offer.has ~= nil and offer:has("ruby/wc-button"))
+    local new_side = wc_drag.preview_side
+    local new_order = slots_to_order(wc_drag.preview_slots)
+    local orig_side = wc_drag.orig_side
+    local orig_order = wc_drag.orig_order
+    clear_wc_drag_ui()
+    if (not valid_offer) or new_order == nil then
+        render_wc_titlebar(orig_side, order_to_slots(orig_order), nil)
+        return
+    end
+    apply_win_ctrl_ui(new_side, new_order)
     if ui_set_prefs ~= nil then
         ui_set_prefs({ win_ctrl_side = win_ctrl_side, win_ctrl_order = win_ctrl_order })
     end
-    ui_show_toast("Button order: " .. (win_order_labels[win_ctrl_order + 1] or "Close · Minimize · Maximize"))
+    local side_lbl = (win_ctrl_side == 1) and "Right" or "Left"
+    local ord_lbl = win_order_labels[win_ctrl_order + 1] or "Close · Minimize · Maximize"
+    if new_side ~= orig_side and new_order == orig_order then
+        ui_show_toast("Window controls: " .. side_lbl)
+    elseif new_side ~= orig_side then
+        ui_show_toast("Window controls: " .. side_lbl .. " · " .. ord_lbl)
+    else
+        ui_show_toast("Button order: " .. ord_lbl)
+    end
 end
-
-function on_wc_order_0() select_wc_order(0) end
-function on_wc_order_1() select_wc_order(1) end
-function on_wc_order_2() select_wc_order(2) end
-function on_wc_order_3() select_wc_order(3) end
-function on_wc_order_4() select_wc_order(4) end
-function on_wc_order_5() select_wc_order(5) end
 
 function on_text_size_change(idx)
     if is_syncing then return end

@@ -416,46 +416,91 @@ button.plug-tile:focus {
     color: @text-primary;
 }
 
-/* Window Controls Position & Button Order Pills */
+/* Window Controls Interactive Miniature Titlebar */
 
-.wc-order-grid {
-    margin: 4pt 0pt 0pt 0pt;
-}
-
-.wc-order-pill {
+.wc-titlebar {
     display: flex;
     direction: row;
     align: center;
-    gap: 6pt;
-    padding: 7pt 9pt;
-    border-radius: 7pt;
-    background: @sidebar-bg;
+    justify: between;
+    gap: 8pt;
+    padding: 7pt 10pt;
+    margin: 6pt 0pt 0pt 0pt;
+    border-radius: 8pt;
+    background: linear-gradient(vertical, @header-bg-top, @header-bg-bottom);
     border: 1pt @border-subtle;
-    cursor: pointer;
+    inner-highlight: 1pt @inner-highlight;
 }
 
-.wc-order-pill:hover {
-    background: @tab-hover-bg;
-    border: 1pt @border-strong;
-}
-
-.wc-order-pill.wc-order-active,
-.wc-order-pill.wc-order-active:hover {
-    background: @accent-bg;
+.wc-titlebar.wc-titlebar-dragging {
     border: 1pt @accent-border;
 }
 
-.wc-dots {
+.wc-side-zone {
     display: flex;
     direction: row;
     align: center;
     gap: 4pt;
+    padding: 3pt 4pt;
+    border-radius: 6pt;
+    border: 1pt transparent;
+    min-width: 64pt;
+    min-height: 28pt;
     shrink: 0;
 }
 
+.wc-side-zone-right {
+    justify: end;
+}
+
+.wc-side-zone.wc-zone-drop-avail {
+    background: @window-bg;
+    border: 1pt @border-subtle;
+}
+
+.wc-side-zone.wc-zone-drop-hot {
+    background: @accent-bg;
+    border: 1pt @accent-border;
+}
+
+.wc-dock {
+    display: flex;
+    direction: row;
+    align: center;
+    gap: 5pt;
+    shrink: 0;
+}
+
+.wc-chip {
+    display: flex;
+    direction: row;
+    align: center;
+    gap: 5pt;
+    padding: 4pt 8pt;
+    min-height: 24pt;
+    border-radius: 6pt;
+    background: linear-gradient(vertical, @button-bg-top, @button-bg-bottom);
+    border: 1pt @border-subtle;
+    inner-highlight: 1pt @inner-highlight;
+    cursor: grab;
+    shrink: 0;
+}
+
+.wc-chip:hover {
+    background: linear-gradient(vertical, @button-hover-top, @button-hover-bottom);
+    border: 1pt @border-strong;
+}
+
+.wc-chip.wc-chip-dragging,
+.wc-chip.wc-chip-dragging:hover {
+    background: @accent-bg;
+    border: 1pt @accent-border;
+    cursor: grabbing;
+}
+
 .wc-dot {
-    width: 9pt;
-    height: 9pt;
+    width: 10pt;
+    height: 10pt;
     border-radius: 5pt;
     shrink: 0;
 }
@@ -464,9 +509,27 @@ button.plug-tile:focus {
 .wc-dot-min   { background: #FEBC2E; border: 1pt #DEA123; }
 .wc-dot-max   { background: #28C840; border: 1pt #1AAB29; }
 
-.wc-pill-lbl {
+.wc-chip-lbl {
     font-size: 11pt;
+    font-weight: medium;
     color: @text-primary;
+}
+
+.wc-titlebar-title {
+    font-size: 11pt;
+    font-weight: semibold;
+    color: @text-secondary;
+    text-align: center;
+    grow: 1;
+    shrink: 1;
+    overflow: clip;
+    text-overflow: ellipsis;
+}
+
+.wc-side-drop-lbl {
+    font-size: 10pt;
+    color: @text-secondary;
+    padding: 0pt 6pt;
 }
 
 /* Text Size Live Preview Box */
