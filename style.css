@@ -424,7 +424,7 @@ button.plug-tile:focus {
     align: center;
     justify: between;
     gap: 8pt;
-    padding: 7pt 10pt;
+    padding: 6pt 10pt;
     margin: 6pt 0pt 0pt 0pt;
     border-radius: 8pt;
     background: linear-gradient(vertical, @header-bg-top, @header-bg-bottom);
@@ -440,12 +440,12 @@ button.plug-tile:focus {
     display: flex;
     direction: row;
     align: center;
-    gap: 4pt;
-    padding: 3pt 4pt;
-    border-radius: 6pt;
+    justify: start;
+    width: 86pt;
+    height: 30pt;
+    padding: 2pt 4pt;
+    border-radius: 7pt;
     border: 1pt transparent;
-    min-width: 64pt;
-    min-height: 28pt;
     shrink: 0;
 }
 
@@ -467,53 +467,44 @@ button.plug-tile:focus {
     display: flex;
     direction: row;
     align: center;
-    gap: 5pt;
+    gap: 2pt;
     shrink: 0;
 }
 
-.wc-chip {
+.wc-slot {
     display: flex;
-    direction: row;
     align: center;
-    gap: 5pt;
-    padding: 4pt 8pt;
-    min-height: 24pt;
-    border-radius: 6pt;
-    background: linear-gradient(vertical, @button-bg-top, @button-bg-bottom);
-    border: 1pt @border-subtle;
-    inner-highlight: 1pt @inner-highlight;
+    justify: center;
+    width: 24pt;
+    height: 24pt;
+    border-radius: 12pt;
+    border: 1pt transparent;
+    background: transparent;
     cursor: grab;
     shrink: 0;
 }
 
-.wc-chip:hover {
-    background: linear-gradient(vertical, @button-hover-top, @button-hover-bottom);
-    border: 1pt @border-strong;
+.wc-slot:hover {
+    background: @hover-tint;
 }
 
-.wc-chip.wc-chip-dragging,
-.wc-chip.wc-chip-dragging:hover {
+.wc-slot.wc-slot-dragging,
+.wc-slot.wc-slot-dragging:hover {
     background: @accent-bg;
     border: 1pt @accent-border;
     cursor: grabbing;
 }
 
 .wc-dot {
-    width: 10pt;
-    height: 10pt;
-    border-radius: 5pt;
+    width: 14pt;
+    height: 14pt;
+    border-radius: 7pt;
     shrink: 0;
 }
 
 .wc-dot-close { background: #FF5F57; border: 1pt #E0443E; }
 .wc-dot-min   { background: #FEBC2E; border: 1pt #DEA123; }
 .wc-dot-max   { background: #28C840; border: 1pt #1AAB29; }
-
-.wc-chip-lbl {
-    font-size: 11pt;
-    font-weight: medium;
-    color: @text-primary;
-}
 
 .wc-titlebar-title {
     font-size: 11pt;
@@ -524,12 +515,6 @@ button.plug-tile:focus {
     shrink: 1;
     overflow: clip;
     text-overflow: ellipsis;
-}
-
-.wc-side-drop-lbl {
-    font-size: 10pt;
-    color: @text-secondary;
-    padding: 0pt 6pt;
 }
 
 /* Text Size Live Preview Box */

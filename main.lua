@@ -50,9 +50,9 @@ local wc_order_slots = {
 }
 
 local wc_btn_meta = {
-    close = { short = "Close", full = "Close" },
-    min   = { short = "Min",   full = "Minimize" },
-    max   = { short = "Max",   full = "Maximize" },
+    close = { full = "Close" },
+    min   = { full = "Minimize" },
+    max   = { full = "Maximize" },
 }
 
 local wc_drag = {
@@ -2411,14 +2411,6 @@ local function slots_to_order(slots)
     return nil
 end
 
-local function slots_to_readout(slots)
-    if slots == nil then return "Close · Minimize · Maximize" end
-    local m1 = wc_btn_meta[slots[1]] or wc_btn_meta.close
-    local m2 = wc_btn_meta[slots[2]] or wc_btn_meta.min
-    local m3 = wc_btn_meta[slots[3]] or wc_btn_meta.max
-    return m1.full .. " · " .. m2.full .. " · " .. m3.full
-end
-
 local function render_wc_titlebar(side, slots, dragging_slot)
     side = (side == 1) and 1 or 0
     ui_set_class("wc-dock-left", "hidden", side ~= 0)
@@ -2430,20 +2422,16 @@ local function render_wc_titlebar(side, slots, dragging_slot)
         local btn = (slots ~= nil and slots[i]) or "close"
         local meta = wc_btn_meta[btn] or wc_btn_meta.close
         local dot_id = active_pfx .. "dot-" .. idx_str
-        local lbl_id = active_pfx .. "lbl-" .. idx_str
-        local chip_id = active_pfx .. idx_str
+        local slot_id = active_pfx .. idx_str
         ui_set_class(dot_id, "wc-dot-close", btn == "close")
         ui_set_class(dot_id, "wc-dot-min",   btn == "min")
         ui_set_class(dot_id, "wc-dot-max",   btn == "max")
-        ui_set_text(lbl_id, meta.short)
         if ui_set_tooltip ~= nil then
-            ui_set_tooltip(chip_id, "Drag " .. meta.full .. " to reorder")
+            ui_set_tooltip(slot_id, meta.full)
         end
-        ui_set_class(chip_id, "wc-chip-dragging", dragging_slot == i)
-        ui_set_class(inactive_pfx .. idx_str, "wc-chip-dragging", false)
+        ui_set_class(slot_id, "wc-slot-dragging", dragging_slot == i)
+        ui_set_class(inactive_pfx .. idx_str, "wc-slot-dragging", false)
     end
-    local ord = slots_to_order(slots)
-    ui_set_text("win-order-readout", (ord ~= nil and win_order_labels[ord + 1]) or slots_to_readout(slots))
 end
 
 apply_win_ctrl_ui = function(side, order)
@@ -2682,16 +2670,19 @@ function on_win_side_change(idx)
     ui_show_toast("Window controls: " .. ((win_ctrl_side == 1) and "Right" or "Left"))
 end
 
+local WC_SLOT_PITCH_PT = 26
+local WC_SWAP_HYST_PT  = 18
+
 local function parse_wc_node(node_id)
     if type(node_id) ~= "string" or node_id == "" then return nil, nil end
-    if node_id == "wc-l-0" or node_id == "wc-l-dot-0" or node_id == "wc-l-lbl-0" then return 0, 1 end
-    if node_id == "wc-l-1" or node_id == "wc-l-dot-1" or node_id == "wc-l-lbl-1" then return 0, 2 end
-    if node_id == "wc-l-2" or node_id == "wc-l-dot-2" or node_id == "wc-l-lbl-2" then return 0, 3 end
-    if node_id == "wc-r-0" or node_id == "wc-r-dot-0" or node_id == "wc-r-lbl-0" then return 1, 1 end
-    if node_id == "wc-r-1" or node_id == "wc-r-dot-1" or node_id == "wc-r-lbl-1" then return 1, 2 end
-    if node_id == "wc-r-2" or node_id == "wc-r-dot-2" or node_id == "wc-r-lbl-2" then return 1, 3 end
-    if node_id == "wc-zone-left" or node_id == "wc-dock-left" or node_id == "wc-drop-left-lbl" then return 0, nil end
-    if node_id == "wc-zone-right" or node_id == "wc-dock-right" or node_id == "wc-drop-right-lbl" then return 1, nil end
+    if node_id == "wc-l-0" or node_id == "wc-l-dot-0" then return 0, 1 end
+    if node_id == "wc-l-1" or node_id == "wc-l-dot-1" then return 0, 2 end
+    if node_id == "wc-l-2" or node_id == "wc-l-dot-2" then return 0, 3 end
+    if node_id == "wc-r-0" or node_id == "wc-r-dot-0" then return 1, 1 end
+    if node_id == "wc-r-1" or node_id == "wc-r-dot-1" then return 1, 2 end
+    if node_id == "wc-r-2" or node_id == "wc-r-dot-2" then return 1, 3 end
+    if node_id == "wc-zone-left" or node_id == "wc-dock-left" then return 0, nil end
+    if node_id == "wc-zone-right" or node_id == "wc-dock-right" then return 1, nil end
     return nil, nil
 end
 
@@ -2737,8 +2728,6 @@ local function update_wc_drop_zones(preview_side, hot_side)
     local right_avail = (preview_side == 0)
     ui_set_class("wc-zone-left", "wc-zone-drop-avail", left_avail)
     ui_set_class("wc-zone-right", "wc-zone-drop-avail", right_avail)
-    ui_set_class("wc-drop-left-lbl", "hidden", not left_avail)
-    ui_set_class("wc-drop-right-lbl", "hidden", not right_avail)
     ui_set_class("wc-zone-left", "wc-zone-drop-hot", hot_side == 0)
     ui_set_class("wc-zone-right", "wc-zone-drop-hot", hot_side == 1)
 end
@@ -2749,13 +2738,13 @@ local function clear_wc_drag_ui()
     wc_drag.left_pending = false
     wc_drag.btn = nil
     wc_drag.preview_slots = nil
+    wc_drag.anchor_x = nil
+    wc_drag.anchor_slot = nil
     ui_remove_class("wc-titlebar", "wc-titlebar-dragging")
     ui_remove_class("wc-zone-left", "wc-zone-drop-avail")
     ui_remove_class("wc-zone-right", "wc-zone-drop-avail")
     ui_remove_class("wc-zone-left", "wc-zone-drop-hot")
     ui_remove_class("wc-zone-right", "wc-zone-drop-hot")
-    ui_add_class("wc-drop-left-lbl", "hidden")
-    ui_add_class("wc-drop-right-lbl", "hidden")
 end
 
 function on_drag_start(node_id, x_pt, y_pt)
@@ -2774,6 +2763,8 @@ function on_drag_start(node_id, x_pt, y_pt)
     wc_drag.orig_order = win_ctrl_order
     wc_drag.preview_side = win_ctrl_side
     wc_drag.preview_slots = slots
+    wc_drag.anchor_x = tonumber(x_pt) or 0
+    wc_drag.anchor_slot = slot
     ui_add_class("wc-titlebar", "wc-titlebar-dragging")
     update_wc_drop_zones(wc_drag.preview_side, nil)
     render_wc_titlebar(wc_drag.preview_side, wc_drag.preview_slots, slot)
@@ -2784,23 +2775,47 @@ function on_drag_motion(node_id, x_pt, y_pt)
     if not wc_drag.active then return end
     wc_drag.left_pending = false
     stop_wc_drag_timer()
-    local side, target_slot = parse_wc_node(node_id)
-    if side == nil then
-        ui_remove_class("wc-zone-left", "wc-zone-drop-hot")
-        ui_remove_class("wc-zone-right", "wc-zone-drop-hot")
-        return
-    end
-    if side ~= wc_drag.preview_side then
+    local mx = tonumber(x_pt)
+    local side, _ = parse_wc_node(node_id)
+
+    -- Dragging into the opposite fixed-width side zone moves the cluster cleanly without layout shift
+    if side ~= nil and side ~= wc_drag.preview_side then
         wc_drag.preview_side = side
+        local cur_slot = find_wc_slot(wc_drag.preview_slots, wc_drag.btn) or 1
+        if mx ~= nil then
+            wc_drag.anchor_x = mx
+            wc_drag.anchor_slot = cur_slot
+        end
         update_wc_drop_zones(wc_drag.preview_side, side)
-        local cur_slot = find_wc_slot(wc_drag.preview_slots, wc_drag.btn)
         render_wc_titlebar(wc_drag.preview_side, wc_drag.preview_slots, cur_slot)
         return
     end
+
     ui_remove_class("wc-zone-left", "wc-zone-drop-hot")
     ui_remove_class("wc-zone-right", "wc-zone-drop-hot")
-    if target_slot ~= nil and shift_insert_wc_slot(wc_drag.preview_slots, wc_drag.btn, target_slot) then
-        render_wc_titlebar(wc_drag.preview_side, wc_drag.preview_slots, target_slot)
+
+    -- Continuous x_pt midpoint crossing with 10pt anti-jitter hysteresis band:
+    -- smooth single-step glide even with vertical pointer drift and zero edge oscillation.
+    if mx == nil or wc_drag.anchor_x == nil or wc_drag.anchor_slot == nil then return end
+    local cur = find_wc_slot(wc_drag.preview_slots, wc_drag.btn)
+    if cur == nil then return end
+    local changed = false
+    while true do
+        local cx = wc_drag.anchor_x + (cur - wc_drag.anchor_slot) * WC_SLOT_PITCH_PT
+        if cur < 3 and mx >= (cx + WC_SWAP_HYST_PT) then
+            shift_insert_wc_slot(wc_drag.preview_slots, wc_drag.btn, cur + 1)
+            cur = cur + 1
+            changed = true
+        elseif cur > 1 and mx <= (cx - WC_SWAP_HYST_PT) then
+            shift_insert_wc_slot(wc_drag.preview_slots, wc_drag.btn, cur - 1)
+            cur = cur - 1
+            changed = true
+        else
+            break
+        end
+    end
+    if changed then
+        render_wc_titlebar(wc_drag.preview_side, wc_drag.preview_slots, cur)
     end
 end
 

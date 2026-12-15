@@ -233,46 +233,35 @@
                                     <mode-buttons id="win-btn-side" items="Left|Right" selected="0" on-change="on_win_side_change"/>
                                 </box>
                                 <box class="tight row-div">
-                                    <box class="row between">
-                                        <box class="tight grow-col">
-                                            <label class="title-4-strong">Button Order</label>
-                                            <label class="caption">Drag buttons to reorder, or drag to either side of the title bar</label>
-                                        </box>
-                                        <label id="win-order-readout" class="badge">Close · Minimize · Maximize</label>
+                                    <box class="tight">
+                                        <label class="title-4-strong">Button Order</label>
+                                        <label class="caption">Drag to reorder or move sides</label>
                                     </box>
                                     <box id="wc-titlebar" class="wc-titlebar">
                                         <box id="wc-zone-left" class="wc-side-zone">
                                             <box id="wc-dock-left" class="wc-dock">
-                                                <box id="wc-l-0" class="wc-chip" tooltip="Drag Close to reorder">
+                                                <box id="wc-l-0" class="wc-slot" tooltip="Close">
                                                     <box id="wc-l-dot-0" class="wc-dot wc-dot-close"/>
-                                                    <label id="wc-l-lbl-0" class="wc-chip-lbl">Close</label>
                                                 </box>
-                                                <box id="wc-l-1" class="wc-chip" tooltip="Drag Minimize to reorder">
+                                                <box id="wc-l-1" class="wc-slot" tooltip="Minimize">
                                                     <box id="wc-l-dot-1" class="wc-dot wc-dot-min"/>
-                                                    <label id="wc-l-lbl-1" class="wc-chip-lbl">Min</label>
                                                 </box>
-                                                <box id="wc-l-2" class="wc-chip" tooltip="Drag Maximize to reorder">
+                                                <box id="wc-l-2" class="wc-slot" tooltip="Maximize">
                                                     <box id="wc-l-dot-2" class="wc-dot wc-dot-max"/>
-                                                    <label id="wc-l-lbl-2" class="wc-chip-lbl">Max</label>
                                                 </box>
                                             </box>
-                                            <label id="wc-drop-left-lbl" class="wc-side-drop-lbl hidden">Drop for Left</label>
                                         </box>
                                         <label class="wc-titlebar-title">Window Title</label>
                                         <box id="wc-zone-right" class="wc-side-zone wc-side-zone-right">
-                                            <label id="wc-drop-right-lbl" class="wc-side-drop-lbl hidden">Drop for Right</label>
                                             <box id="wc-dock-right" class="wc-dock hidden">
-                                                <box id="wc-r-0" class="wc-chip" tooltip="Drag Close to reorder">
+                                                <box id="wc-r-0" class="wc-slot" tooltip="Close">
                                                     <box id="wc-r-dot-0" class="wc-dot wc-dot-close"/>
-                                                    <label id="wc-r-lbl-0" class="wc-chip-lbl">Close</label>
                                                 </box>
-                                                <box id="wc-r-1" class="wc-chip" tooltip="Drag Minimize to reorder">
+                                                <box id="wc-r-1" class="wc-slot" tooltip="Minimize">
                                                     <box id="wc-r-dot-1" class="wc-dot wc-dot-min"/>
-                                                    <label id="wc-r-lbl-1" class="wc-chip-lbl">Min</label>
                                                 </box>
-                                                <box id="wc-r-2" class="wc-chip" tooltip="Drag Maximize to reorder">
+                                                <box id="wc-r-2" class="wc-slot" tooltip="Maximize">
                                                     <box id="wc-r-dot-2" class="wc-dot wc-dot-max"/>
-                                                    <label id="wc-r-lbl-2" class="wc-chip-lbl">Max</label>
                                                 </box>
                                             </box>
                                         </box>
