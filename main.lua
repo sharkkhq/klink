@@ -397,83 +397,162 @@ local update_night_light_preview
 local apply_win_ctrl_ui
 
 -- ============================================================================
--- Navigation & Deep Search Engine
+-- History-Aware Yosemite Navigation & Deep Search Engine
 -- ============================================================================
 
-local function open_plug(page_id, title)
-    if active_page == "page-desktop" and page_id ~= "page-desktop" then
-        release_wp_media()
+local NAV_HISTORY_CAP = 32
+local nav_back_stack = {}
+local nav_fwd_stack = {}
+local current_route = { page = "page-home", title = "System Preferences" }
+
+local function push_nav_stack(stack, route)
+    if route == nil then return end
+    if #stack >= NAV_HISTORY_CAP then
+        table.remove(stack, 1)
     end
-    if active_page == "page-displays" and page_id ~= "page-displays" then
-        release_displays_media()
-    end
-    active_page = page_id
-    ui_focus(nil)
-    ui_set_active("settings-stack", page_id)
-    ui_set_text("hdr-title", title)
-    ui_remove_class("back-btn", "hidden")
-    ui_add_class("settings-search", "hidden")
-    if search_query ~= "" then
-        search_query = ""
-        ui_set_value("settings-search", "")
-        apply_search_filter("")
-    end
+    table.insert(stack, route)
 end
 
-function on_back_home()
-    if active_page == "page-desktop" then
-        release_wp_media()
-    end
-    if active_page == "page-displays" then
-        release_displays_media()
-    end
-    active_page = "page-home"
-    ui_set_active("settings-stack", "page-home")
-    ui_set_text("hdr-title", "System Settings")
-    ui_add_class("back-btn", "hidden")
-    ui_remove_class("settings-search", "hidden")
+local function sync_nav_chrome()
+    ui_set_disabled("btn-nav-back", #nav_back_stack == 0)
+    ui_set_disabled("btn-nav-fwd", #nav_fwd_stack == 0)
+    ui_set_disabled("btn-show-all", active_page == "page-home")
 end
 
-local function open_search_match(entry)
-    if entry == nil then return end
-    if entry.page == "page-applications" then
+local function prepare_pane(page_id, tab_idx)
+    if page_id == "page-applications" then
         refresh_apps_list()
-    elseif entry.page == "page-system" then
+    elseif page_id == "page-system" then
         refresh_sys_info()
-    elseif entry.page == "page-desktop" then
+    elseif page_id == "page-desktop" then
         refresh_wallpapers()
         refresh_fonts()
         load_desktop_preview_media()
         update_style_previews()
         update_dock_preview()
         update_hc_preview()
-    elseif entry.page == "page-notifications" then
+        local eff_tab = (tab_idx ~= nil) and tab_idx or desktop_active_tab
+        if eff_tab == 1 then
+            start_wp_media_loading()
+        end
+    elseif page_id == "page-notifications" then
         refresh_notif_apps()
-    elseif entry.page == "page-displays" then
+    elseif page_id == "page-displays" then
         sync_appearance_from_desktop()
         load_displays_media()
-    elseif entry.page == "pane-users" then
+    elseif page_id == "page-keyboard" then
+        if render_keymap_pane ~= nil then
+            render_keymap_pane()
+        end
+    elseif page_id == "pane-users" then
+        ui_set_text("user-pw-feedback", "")
+        ui_set_text("user-create-feedback", "")
         refresh_users_pane()
     end
+end
 
-    open_plug(entry.page, entry.page_title)
-    if entry.stack_id ~= nil and entry.tab_id ~= nil then
-        ui_set_active(entry.stack_id, entry.tab_id)
-        if entry.tabs_id ~= nil and entry.tab_idx ~= nil then
-            ui_set_value(entry.tabs_id, entry.tab_idx)
+local function apply_route(route, opts)
+    if route == nil or route.page == nil then return end
+    opts = opts or {}
+    local page_id = route.page
+
+    if active_page == "page-desktop" and page_id ~= "page-desktop" then
+        release_wp_media()
+    end
+    if active_page == "page-displays" and page_id ~= "page-displays" then
+        release_displays_media()
+    end
+
+    active_page = page_id
+    current_route = {
+        page = page_id,
+        title = route.title or "System Preferences",
+        stack_id = route.stack_id,
+        tab_id = route.tab_id,
+        tabs_id = route.tabs_id,
+        tab_idx = route.tab_idx
+    }
+
+    if not opts.keep_focus then
+        ui_focus(nil)
+    end
+
+    ui_set_active("settings-stack", page_id)
+    ui_set_text("hdr-title", current_route.title)
+
+    if current_route.stack_id ~= nil and current_route.tab_id ~= nil then
+        ui_set_active(current_route.stack_id, current_route.tab_id)
+        if current_route.tabs_id ~= nil and current_route.tab_idx ~= nil then
+            ui_set_value(current_route.tabs_id, current_route.tab_idx)
         end
-        if entry.stack_id == "desktop-stack" and entry.tab_idx ~= nil then
-            desktop_active_tab = entry.tab_idx
-            if desktop_active_tab == 1 then
-                start_wp_media_loading()
-            end
+        if current_route.stack_id == "desktop-stack" and current_route.tab_idx ~= nil then
+            desktop_active_tab = current_route.tab_idx
         end
     end
 
-    -- Clear search so returning Home shows the clean 4-category grid
-    search_query = ""
-    ui_set_value("settings-search", "")
-    apply_search_filter("")
+    prepare_pane(page_id, current_route.tab_idx)
+
+    if (not opts.keep_search) and search_query ~= "" then
+        search_query = ""
+        ui_set_value("settings-search", "")
+        apply_search_filter("")
+    end
+
+    sync_nav_chrome()
+end
+
+local function navigate_to(route, opts)
+    if route == nil or route.page == nil then return end
+    if current_route.page == route.page and current_route.tab_id == route.tab_id then
+        apply_route(route, opts)
+        return
+    end
+    push_nav_stack(nav_back_stack, current_route)
+    nav_fwd_stack = {}
+    apply_route(route, opts)
+end
+
+function on_nav_back()
+    if #nav_back_stack == 0 then return end
+    local prev = table.remove(nav_back_stack)
+    push_nav_stack(nav_fwd_stack, current_route)
+    apply_route(prev)
+end
+
+function on_nav_forward()
+    if #nav_fwd_stack == 0 then return end
+    local nxt = table.remove(nav_fwd_stack)
+    push_nav_stack(nav_back_stack, current_route)
+    apply_route(nxt)
+end
+
+function on_show_all()
+    if active_page == "page-home" then
+        if search_query ~= "" then
+            search_query = ""
+            ui_set_value("settings-search", "")
+            apply_search_filter("")
+        end
+        sync_nav_chrome()
+        return
+    end
+    navigate_to({ page = "page-home", title = "System Preferences" })
+end
+
+function on_back_home()
+    on_show_all()
+end
+
+local function open_search_match(entry)
+    if entry == nil then return end
+    navigate_to({
+        page = entry.page,
+        title = entry.page_title,
+        stack_id = entry.stack_id,
+        tab_id = entry.tab_id,
+        tabs_id = entry.tabs_id,
+        tab_idx = entry.tab_idx
+    })
 end
 
 apply_search_filter = function(raw_query)
@@ -565,7 +644,7 @@ end
 
 function on_search_input(text)
     if active_page ~= "page-home" then
-        on_back_home()
+        navigate_to({ page = "page-home", title = "System Preferences" }, { keep_search = true, keep_focus = true })
     end
     apply_search_filter(text)
 end
@@ -1817,48 +1896,17 @@ end
 -- Plug Open Handlers
 -- ============================================================================
 
-function on_open_desktop()
-    refresh_wallpapers()
-    refresh_fonts()
-    load_desktop_preview_media()
-    update_style_previews()
-    update_dock_preview()
-    update_hc_preview()
-    open_plug("page-desktop", "Desktop")
-    if desktop_active_tab == 1 then
-        start_wp_media_loading()
-    end
-end
-
-function on_open_notifications()
-    refresh_notif_apps()
-    open_plug("page-notifications", "Notifications")
-end
-
-function on_open_applications()
-    refresh_apps_list()
-    open_plug("page-applications", "Applications")
-end
-
-function on_open_displays()
-    sync_appearance_from_desktop()
-    load_displays_media()
-    open_plug("page-displays", "Displays")
-end
-function on_open_keyboard()
-    open_plug("page-keyboard", "Keyboard")
-    render_keymap_pane()
-end
-function on_open_mouse()    open_plug("page-mouse", "Mouse & Touchpad") end
-function on_open_sound()    open_plug("pane-sound", "Sound") end
-function on_open_power()    open_plug("pane-power", "Power") end
-function on_open_network()  open_plug("page-network", "Network") end
-function on_open_datetime() open_plug("page-datetime", "Date & Time") end
-
-function on_open_system()
-    refresh_sys_info()
-    open_plug("page-system", "System")
-end
+function on_open_desktop()       navigate_to({ page = "page-desktop",       title = "Desktop" }) end
+function on_open_notifications() navigate_to({ page = "page-notifications", title = "Notifications" }) end
+function on_open_applications()  navigate_to({ page = "page-applications",  title = "Applications" }) end
+function on_open_displays()      navigate_to({ page = "page-displays",      title = "Displays" }) end
+function on_open_keyboard()      navigate_to({ page = "page-keyboard",      title = "Keyboard" }) end
+function on_open_mouse()         navigate_to({ page = "page-mouse",         title = "Mouse & Touchpad" }) end
+function on_open_sound()         navigate_to({ page = "pane-sound",         title = "Sound" }) end
+function on_open_power()         navigate_to({ page = "pane-power",         title = "Power" }) end
+function on_open_network()       navigate_to({ page = "page-network",       title = "Network" }) end
+function on_open_datetime()      navigate_to({ page = "page-datetime",      title = "Date & Time" }) end
+function on_open_system()        navigate_to({ page = "page-system",        title = "System" }) end
 
 -- ============================================================================
 -- Plug 12: Users & Accounts
@@ -1928,10 +1976,7 @@ refresh_users_pane = function()
 end
 
 function on_open_users()
-    ui_set_text("user-pw-feedback", "")
-    ui_set_text("user-create-feedback", "")
-    refresh_users_pane()
-    open_plug("pane-users", "Users & Accounts")
+    navigate_to({ page = "pane-users", title = "Users & Accounts" })
 end
 
 function on_lock_screen()
@@ -2306,12 +2351,10 @@ local function apply_clock_24h_ui(val)
         clock_24h = 0
         ui_set_value("clock-format", 0)
         ui_set_text("clock-format-preview", "12-Hour format (2:30 PM) — synced live with the top bar")
-        ui_set_text("dt-header-sub", "12-Hour Clock (AM/PM) · UTC · Synced live with the top bar")
     else
         clock_24h = 1
         ui_set_value("clock-format", 1)
         ui_set_text("clock-format-preview", "24-Hour format (14:30) — synced live with the top bar")
-        ui_set_text("dt-header-sub", "24-Hour Clock · UTC · Synced live with the top bar")
     end
 end
 
@@ -3500,7 +3543,7 @@ function on_confirm_restore_defaults()
 end
 
 -- ============================================================================
--- Global Keyboard Navigation: Esc, Alt+Left, Ctrl+Q
+-- Global Keyboard Navigation: Esc, Alt+Left/Right/Up, Ctrl+Q
 -- ============================================================================
 
 function on_key(key, mods)
@@ -3509,16 +3552,24 @@ function on_key(key, mods)
         ui_close()
         return
     end
-    if (m & MOD_ALT) ~= 0 and key == "left" and active_page ~= "page-home" then
-        on_back_home()
+    if (m & MOD_ALT) ~= 0 and key == "left" then
+        on_nav_back()
+        return
+    end
+    if (m & MOD_ALT) ~= 0 and key == "right" then
+        on_nav_forward()
+        return
+    end
+    if (m & MOD_ALT) ~= 0 and key == "up" then
+        on_show_all()
         return
     end
     if key == "escape" then
-        if active_page == "page-home" and search_query ~= "" then
+        if search_query ~= "" then
             ui_set_value("settings-search", "")
             apply_search_filter("")
         elseif active_page ~= "page-home" then
-            on_back_home()
+            on_show_all()
         end
     end
 end
@@ -3535,7 +3586,7 @@ local last_kb_cols    = nil
 local last_notif_cols = nil
 
 local function set_grid_cols(id, cols)
-    for c = 1, 4 do
+    for c = 1, 6 do
         ui_remove_class(id, "cols-" .. tostring(c))
     end
     ui_add_class(id, "cols-" .. tostring(cols))
@@ -3544,7 +3595,7 @@ end
 function on_resize(w, h)
     if w == nil or w <= 0 then return end
 
-    local home_cols = (w < 680) and 2 or ((w < 980) and 3 or 4)
+    local home_cols = (w < 580) and 4 or 5
     if home_cols ~= last_home_cols then
         last_home_cols = home_cols
         for i = 1, #home_grid_ids do
@@ -3581,8 +3632,9 @@ sync_appearance_from_desktop()
 refresh_active_font_info()
 refresh_sys_info()
 render_keymap_pane()
+sync_nav_chrome()
 
-local init_w, init_h = 830, 520
+local init_w, init_h = 700, 456
 if ui_get_viewport_rect ~= nil then
     local vr = ui_get_viewport_rect()
     if vr ~= nil and vr.w ~= nil and vr.w > 0 then
@@ -3602,7 +3654,7 @@ if app and app.menu then
             title = "System Settings Help",
             sections = {
                 { heading = "Desktop & Appearance", body = "Customize Light/Dark style, Aqua accents, Retina display scaling, wallpapers, fonts, and keyboard layouts with live persistence to /Settings/desktop.toml." },
-                { heading = "Quick Navigation", body = "Use Edit -> Find Settings... (Ctrl+F) to search across all settings, or jump directly to any pane from the Panes menu. Press Alt+Left to return to All Settings." },
+                { heading = "Quick Navigation", body = "Use Edit -> Find Settings... (Ctrl+F) to search across all settings, or jump directly to any pane from the Panes menu. Press Alt+Left / Alt+Right for history, or Alt+Up to Show All." },
             },
         },
         standard = {
@@ -3613,7 +3665,7 @@ if app and app.menu then
                     shortcut = "Ctrl+F",
                     on_action = function()
                         if active_page ~= "page-home" then
-                            on_back_home()
+                            navigate_to({ page = "page-home", title = "System Preferences" }, { keep_search = true, keep_focus = true })
                         end
                         ui_focus("settings-search")
                     end,
@@ -3631,7 +3683,9 @@ if app and app.menu then
                 id = "panes",
                 title = "Panes",
                 items = {
-                    { id = "home",          label = "All Settings",     shortcut = "Alt+Left", on_action = on_back_home },
+                    { id = "home",          label = "Show All",         shortcut = "Alt+Up",    on_action = on_show_all },
+                    { id = "nav-back",      label = "Back",             shortcut = "Alt+Left",  on_action = on_nav_back },
+                    { id = "nav-fwd",       label = "Forward",          shortcut = "Alt+Right", on_action = on_nav_forward },
                     { separator = true },
                     { id = "desktop",       label = "Desktop",          on_action = on_open_desktop },
                     { id = "notifications", label = "Notifications",    on_action = on_open_notifications },

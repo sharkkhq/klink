@@ -1,5 +1,5 @@
 /* Settings.app (Klink) local style overlay
- * Genuine 1:1 elementary OS 8 Switchboard visual parity.
+ * Classic OS X 10.10 Yosemite System Preferences layout over Ruby / Emerald / Milotic.
  * Strictly conforms to docs/spec/15-milotic-uiml-and-css.md (finite v1 scope).
  */
 
@@ -36,77 +36,97 @@
 .cols-2 { grid-columns: repeat(2, 1fr); }
 .cols-3 { grid-columns: repeat(3, 1fr); }
 .cols-4 { grid-columns: repeat(4, 1fr); }
+.cols-5 { grid-columns: repeat(5, 1fr); }
+.cols-6 { grid-columns: repeat(6, 1fr); }
+
+/* ---- Unified Yosemite HeaderBar Toolbar Controls ---- */
+
+.hdr-nav-group {
+    align: center;
+    shrink: 0;
+}
+
+.hdr-nav-btn {
+    width: 28pt;
+    min-width: 28pt;
+    height: 26pt;
+    min-height: 26pt;
+    padding: 0pt;
+}
+
+.hdr-grid-btn {
+    width: 30pt;
+    min-width: 30pt;
+    height: 26pt;
+    min-height: 26pt;
+    padding: 0pt;
+}
 
 .hdr-search {
-    width: 196pt;
+    width: 176pt;
     min-width: 112pt;
     shrink: 1;
 }
 
-/* ---- Clamped Scrollable Viewports (Home 1100pt / Plug 700pt) ---- */
+/* ---- Full-Bleed Home Viewport & Clamped Preference Pane Viewports ---- */
+
+.home-scroll {
+    align: stretch;
+}
 
 .page-scroll {
     align: center;
-}
-
-.home-clamp {
-    display: flex;
-    direction: column;
-    width: 100%;
-    max-width: 1100pt;
-    padding: 18pt;
-    gap: 18pt;
 }
 
 .page-clamp {
     display: flex;
     direction: column;
     width: 100%;
-    max-width: 700pt;
-    padding: 18pt;
-    gap: 12pt;
+    max-width: 684pt;
+    padding: 12pt 18pt 16pt 18pt;
+    gap: 10pt;
 }
 
-.settings-page-hdr {
-    display: flex;
-    direction: row;
-    align: center;
-    gap: 12pt;
-    padding: 4pt 2pt;
-}
+/* ---- Classic Yosemite 4-Band Home Hub ---- */
 
-/* ---- Switchboard Home Hub (4 Categories + Ranked Rich Search) ---- */
-
-.home-grid {
+.home-bands {
     display: flex;
     direction: column;
-    gap: 20pt;
+    width: 100%;
+    gap: 0pt;
 }
 
-.cat-section {
+.cat-band {
     display: flex;
     direction: column;
-    gap: 6pt;
+    width: 100%;
+    padding: 12pt 16pt;
+    background: @window-bg;
 }
 
-.cat-heading {
-    font-size: 12pt;
-    font-weight: bold;
-    color: @text-secondary;
-    margin: 2pt 0pt 0pt 4pt;
+.cat-band-alt {
+    background: @view-bg;
+}
+
+.cat-band-sep {
+    border-top: 1pt @border-subtle;
+}
+
+.cat-grid {
+    width: 100%;
 }
 
 button.plug-tile {
     display: flex;
-    direction: row;
+    direction: column;
     align: center;
     justify: start;
-    padding: 10pt;
-    gap: 10pt;
-    min-height: 68pt;
+    padding: 8pt 4pt 6pt 4pt;
+    gap: 5pt;
+    min-height: 76pt;
     background: transparent;
     border: 1pt transparent;
-    border-radius: 8pt;
+    border-radius: 6pt;
     inner-highlight: none;
     shadow: none;
     font-weight: regular;
@@ -133,28 +153,12 @@ button.plug-tile:focus {
     shadow: none;
 }
 
-.plug-text {
-    display: flex;
-    direction: column;
-    align: stretch;
-    gap: 2pt;
-    grow: 1;
-    shrink: 1;
-    overflow: clip;
-}
-
 .plug-title {
-    font-size: 13pt;
-    font-weight: semibold;
-    color: @text-primary;
-    text-overflow: ellipsis;
-}
-
-.plug-sub {
     font-size: 11pt;
-    font-weight: regular;
-    color: @text-secondary;
-    text-overflow: ellipsis;
+    font-weight: medium;
+    color: @text-primary;
+    text-align: center;
+    text-overflow: wrap;
 }
 
 /* Ranked Search Rich List */
@@ -162,10 +166,15 @@ button.plug-tile:focus {
 .search-panel {
     display: flex;
     direction: column;
+    align: center;
+    width: 100%;
+    padding: 14pt 18pt;
     gap: 12pt;
 }
 
 .search-results-list {
+    width: 100%;
+    max-width: 660pt;
     padding: 6pt;
     gap: 2pt;
 }
@@ -213,6 +222,8 @@ button.plug-tile:focus {
 }
 
 .search-empty {
+    width: 100%;
+    max-width: 660pt;
     align: center;
     justify: center;
     padding: 28pt 18pt;
@@ -223,7 +234,7 @@ button.plug-tile:focus {
     text-overflow: wrap;
 }
 
-/* ---- Plug Tabs & Shared Containers ---- */
+/* ---- Yosemite Pane Well & Flattened Hairline Card Sections ---- */
 
 .tab-bar-wrap {
     display: flex;
@@ -232,10 +243,51 @@ button.plug-tile:focus {
     margin: 0pt 0pt 2pt 0pt;
 }
 
+.pane-well {
+    display: flex;
+    direction: column;
+    width: 100%;
+    background: linear-gradient(vertical, @card-bg-top, @card-bg-bottom);
+    border: 1pt @border-subtle;
+    border-radius: 8pt;
+    inner-highlight: 1pt @inner-highlight;
+    shadow: 0pt 1pt 3pt @shadow-subtle;
+    overflow: clip;
+    gap: 0pt;
+}
+
 .tab-pane {
     display: flex;
     direction: column;
-    gap: 12pt;
+    gap: 0pt;
+}
+
+.pane-well > .card,
+.tab-pane > .card {
+    background: transparent;
+    border: none;
+    border-top: 1pt @border-subtle;
+    border-radius: 0pt;
+    inner-highlight: none;
+    shadow: none;
+    padding: 12pt 14pt;
+    gap: 8pt;
+}
+
+.pane-well > .card:first,
+.tab-pane > .card:first {
+    border-top: none;
+}
+
+.pane-well > .card:last,
+.tab-pane > .card:last {
+    border-radius: 0pt 0pt 7pt 7pt;
+}
+
+.pane-well > .card:first:last,
+.tab-pane > .card:first:last {
+    border-top: none;
+    border-radius: 7pt;
 }
 
 /* ---- Desktop Plug: Style Preview Canvases, Accent Strip, Text & Font Previews ---- */
@@ -279,7 +331,7 @@ button.plug-tile:focus {
 
 .style-preview-cv {
     width: 100%;
-    height: 148pt;
+    height: 128pt;
     border-radius: 6pt;
     border: 1pt @border-subtle;
 }
@@ -648,7 +700,7 @@ button.plug-tile:focus {
 
 .wp-hero-cv {
     width: 100%;
-    height: 196pt;
+    height: 164pt;
     border-radius: 8pt;
     border: 1pt @border-subtle;
 }
@@ -789,7 +841,7 @@ button.plug-tile:focus {
 
 .dock-preview-cv {
     width: 100%;
-    height: 192pt;
+    height: 160pt;
     border-radius: 8pt;
     border: 1pt @border-subtle;
 }
@@ -798,7 +850,7 @@ button.plug-tile:focus {
 
 .hc-preview-cv {
     width: 100%;
-    height: 196pt;
+    height: 164pt;
 }
 
 .hc-corner-card {
@@ -872,7 +924,7 @@ button.plug-tile:focus {
 
 .disp-preview-cv {
     width: 100%;
-    height: 204pt;
+    height: 172pt;
 }
 
 .disp-caption-row {
@@ -883,7 +935,7 @@ button.plug-tile:focus {
 
 .nl-preview-cv {
     width: 100%;
-    height: 184pt;
+    height: 156pt;
     border-radius: 8pt;
     border: 1pt @border-subtle;
 }

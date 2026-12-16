@@ -1,136 +1,98 @@
-<window title="System Settings" width="830" height="520" min-width="480" min-height="360" resizable="true">
+<window title="System Settings" width="700" height="456" min-width="560" min-height="380" resizable="true">
     <header-bar>
-        <back-button id="back-btn" slot="start" class="hidden" label="All Settings" on-click="on_back_home"/>
-        <label id="hdr-title" slot="center">System Settings</label>
-        <search-field id="settings-search" slot="end" class="hdr-search" placeholder="Search Settings" on-input="on_search_input" on-submit="on_search_submit"/>
+        <box id="nav-history" slot="start" class="linked hdr-nav-group">
+            <button id="btn-nav-back" class="hdr-nav-btn" icon="go-previous-symbolic" tooltip="Back (Alt+Left)" disabled="true" first-click="true" on-click="on_nav_back"/>
+            <button id="btn-nav-fwd" class="hdr-nav-btn" icon="go-next-symbolic" tooltip="Forward (Alt+Right)" disabled="true" first-click="true" on-click="on_nav_forward"/>
+        </box>
+        <button id="btn-show-all" slot="start" class="hdr-grid-btn" icon="view-grid-symbolic" tooltip="Show All (Alt+Up)" disabled="true" first-click="true" on-click="on_show_all"/>
+        <label id="hdr-title" slot="center">System Preferences</label>
+        <search-field id="settings-search" slot="end" class="hdr-search" placeholder="Search" on-input="on_search_input" on-submit="on_search_submit"/>
     </header-bar>
 
     <overlay>
         <stack id="settings-stack" active="page-home">
             <!-- ============================================================ -->
-            <!-- Home Hub: 4 Canonical Switchboard Categories + Rich Search   -->
+            <!-- Home Hub: Classic Yosemite 4-Band Grid + Ranked Search       -->
             <!-- ============================================================ -->
-            <scroll-view id="page-home" class="page-scroll">
-                <box class="home-clamp">
-                    <!-- Ranked Plug -> Section -> Setting Rich Search View -->
-                    <box id="home-search-panel" class="search-panel hidden">
-                        <box id="search-results-list" class="card search-results-list"/>
-                        <box id="search-empty" class="card search-empty hidden">
-                            <icon name="edit-find-symbolic" size="32"/>
-                            <label id="search-empty-title" class="title-3 centered">No Results</label>
-                            <label class="caption centered">Try changing search terms.</label>
-                        </box>
+            <scroll-view id="page-home" class="home-scroll">
+                <!-- Ranked Plug -> Section -> Setting Rich Search View -->
+                <box id="home-search-panel" class="search-panel hidden">
+                    <box id="search-results-list" class="card search-results-list"/>
+                    <box id="search-empty" class="card search-empty hidden">
+                        <icon name="edit-find-symbolic" size="32"/>
+                        <label id="search-empty-title" class="title-3 centered">No Results</label>
+                        <label class="caption centered">Try changing search terms.</label>
+                    </box>
+                </box>
+
+                <!-- 4 Full-Bleed Horizontal Category Bands: Personal, Hardware, Network, System -->
+                <box id="home-grid" class="home-bands">
+                    <box id="cat-personal" class="cat-band cat-band-alt">
+                        <grid id="grid-personal" class="cat-grid" columns="5" gap="4">
+                            <button id="plug-desktop" class="plug-tile" tooltip="Configure wallpaper, appearance, dock, and hot corners" on-click="on_open_desktop">
+                                <icon name="preferences-desktop" size="40"/>
+                                <label class="plug-title">Desktop</label>
+                            </button>
+                            <button id="plug-notifications" class="plug-tile" tooltip="Configure notification bubbles, sounds, and Do Not Disturb" on-click="on_open_notifications">
+                                <icon name="preferences-system-notifications" size="40"/>
+                                <label class="plug-title">Notifications</label>
+                            </button>
+                            <button id="plug-applications" class="plug-tile" tooltip="Manage default apps and app permissions" on-click="on_open_applications">
+                                <icon name="preferences-desktop-applications" size="40"/>
+                                <label class="plug-title">Applications</label>
+                            </button>
+                        </grid>
                     </box>
 
-                    <!-- 4 Canonical Home Categories: Personal, Hardware, Network, System -->
-                    <box id="home-grid" class="home-grid">
-                        <box id="cat-personal" class="cat-section">
-                            <label class="cat-heading">Personal</label>
-                            <grid id="grid-personal" class="cat-grid" columns="3" gap="12">
-                                <button id="plug-desktop" class="plug-tile" tooltip="Configure wallpaper, appearance, dock, and hot corners" on-click="on_open_desktop">
-                                    <icon name="preferences-desktop" size="48"/>
-                                    <box class="plug-text">
-                                        <label class="plug-title">Desktop</label>
-                                        <label class="plug-sub">Appearance, wallpaper &amp; dock</label>
-                                    </box>
-                                </button>
-                                <button id="plug-notifications" class="plug-tile" tooltip="Configure notification bubbles, sounds, and Do Not Disturb" on-click="on_open_notifications">
-                                    <icon name="preferences-system-notifications" size="48"/>
-                                    <box class="plug-text">
-                                        <label class="plug-title">Notifications</label>
-                                        <label class="plug-sub">Do Not Disturb &amp; alerts</label>
-                                    </box>
-                                </button>
-                                <button id="plug-applications" class="plug-tile" tooltip="Manage default apps and app permissions" on-click="on_open_applications">
-                                    <icon name="preferences-desktop-applications" size="48"/>
-                                    <box class="plug-text">
-                                        <label class="plug-title">Applications</label>
-                                        <label class="plug-sub">Default apps &amp; permissions</label>
-                                    </box>
-                                </button>
-                            </grid>
-                        </box>
+                    <box id="cat-hardware" class="cat-band cat-band-sep">
+                        <grid id="grid-hardware" class="cat-grid" columns="5" gap="4">
+                            <button id="plug-displays" class="plug-tile" tooltip="Configure display scale, monitor layout, and Night Light" on-click="on_open_displays">
+                                <icon name="preferences-desktop-display" size="40"/>
+                                <label class="plug-title">Displays</label>
+                            </button>
+                            <button id="plug-keyboard" class="plug-tile" tooltip="Configure keyboard layout, key repeat, and shortcuts" on-click="on_open_keyboard">
+                                <icon name="preferences-desktop-keyboard" size="40"/>
+                                <label class="plug-title">Keyboard</label>
+                            </button>
+                            <button id="plug-mouse" class="plug-tile" tooltip="Configure clicking, mouse speed, and touchpad gestures" on-click="on_open_mouse">
+                                <icon name="preferences-desktop-peripherals" size="40"/>
+                                <label class="plug-title">Mouse &amp; Touchpad</label>
+                            </button>
+                            <button id="plug-sound" class="plug-tile" tooltip="Configure output volume, mute, alert sounds, and audio devices" on-click="on_open_sound">
+                                <icon name="preferences-desktop-sound" size="40"/>
+                                <label class="plug-title">Sound</label>
+                            </button>
+                            <button id="plug-power" class="plug-tile" tooltip="Configure power mode, display sleep, and power button action" on-click="on_open_power">
+                                <icon name="preferences-system-power" size="40"/>
+                                <label class="plug-title">Power</label>
+                            </button>
+                        </grid>
+                    </box>
 
-                        <box id="cat-hardware" class="cat-section">
-                            <label class="cat-heading">Hardware</label>
-                            <grid id="grid-hardware" class="cat-grid" columns="3" gap="12">
-                                <button id="plug-displays" class="plug-tile" tooltip="Configure display scale, monitor layout, and Night Light" on-click="on_open_displays">
-                                    <icon name="preferences-desktop-display" size="48"/>
-                                    <box class="plug-text">
-                                        <label class="plug-title">Displays</label>
-                                        <label class="plug-sub">Display scale &amp; Night Light</label>
-                                    </box>
-                                </button>
-                                <button id="plug-keyboard" class="plug-tile" tooltip="Configure keyboard layout, key repeat, and shortcuts" on-click="on_open_keyboard">
-                                    <icon name="preferences-desktop-keyboard" size="48"/>
-                                    <box class="plug-text">
-                                        <label class="plug-title">Keyboard</label>
-                                        <label class="plug-sub">Layout, repeat &amp; shortcuts</label>
-                                    </box>
-                                </button>
-                                <button id="plug-mouse" class="plug-tile" tooltip="Configure clicking, mouse speed, and touchpad gestures" on-click="on_open_mouse">
-                                    <icon name="preferences-desktop-peripherals" size="48"/>
-                                    <box class="plug-text">
-                                        <label class="plug-title">Mouse &amp; Touchpad</label>
-                                        <label class="plug-sub">Clicking, pointer &amp; gestures</label>
-                                    </box>
-                                </button>
-                                <button id="plug-sound" class="plug-tile" tooltip="Configure output volume, mute, alert sounds, and audio devices" on-click="on_open_sound">
-                                    <icon name="preferences-desktop-sound" size="48"/>
-                                    <box class="plug-text">
-                                        <label class="plug-title">Sound</label>
-                                        <label class="plug-sub">Volume, alerts &amp; output</label>
-                                    </box>
-                                </button>
-                                <button id="plug-power" class="plug-tile" tooltip="Configure power mode, display sleep, and power button action" on-click="on_open_power">
-                                    <icon name="preferences-system-power" size="48"/>
-                                    <box class="plug-text">
-                                        <label class="plug-title">Power</label>
-                                        <label class="plug-sub">Power mode &amp; sleep</label>
-                                    </box>
-                                </button>
-                            </grid>
-                        </box>
+                    <box id="cat-network" class="cat-band cat-band-alt cat-band-sep">
+                        <grid id="grid-network" class="cat-grid" columns="5" gap="4">
+                            <button id="plug-network" class="plug-tile" tooltip="Manage wired Ethernet and IP configuration" on-click="on_open_network">
+                                <icon name="preferences-system-network" size="40"/>
+                                <label class="plug-title">Network</label>
+                            </button>
+                        </grid>
+                    </box>
 
-                        <box id="cat-network" class="cat-section">
-                            <label class="cat-heading">Network</label>
-                            <grid id="grid-network" class="cat-grid" columns="3" gap="12">
-                                <button id="plug-network" class="plug-tile" tooltip="Manage wired Ethernet and IP configuration" on-click="on_open_network">
-                                    <icon name="preferences-system-network" size="48"/>
-                                    <box class="plug-text">
-                                        <label class="plug-title">Network</label>
-                                        <label class="plug-sub">Wired Ethernet &amp; connection</label>
-                                    </box>
-                                </button>
-                            </grid>
-                        </box>
-
-                        <box id="cat-system" class="cat-section">
-                            <label class="cat-heading">System</label>
-                            <grid id="grid-system" class="cat-grid" columns="3" gap="12">
-                                <button id="plug-datetime" class="plug-tile" tooltip="Configure 12h / 24h panel clock, date display, and time zone" on-click="on_open_datetime">
-                                    <icon name="preferences-system-time" size="48"/>
-                                    <box class="plug-text">
-                                        <label class="plug-title">Date &amp; Time</label>
-                                        <label class="plug-sub">12h / 24h panel clock</label>
-                                    </box>
-                                </button>
-                                <button id="plug-users" class="plug-tile" tooltip="Manage user accounts, password, and screen lock" on-click="on_open_users">
-                                    <icon name="system-users" size="48"/>
-                                    <box class="plug-text">
-                                        <label class="plug-title">Users &amp; Accounts</label>
-                                        <label class="plug-sub">Accounts, password &amp; lock</label>
-                                    </box>
-                                </button>
-                                <button id="plug-system" class="plug-tile" tooltip="View Ruby OS, hardware specs, storage, and restore defaults" on-click="on_open_system">
-                                    <icon name="computer" size="48"/>
-                                    <box class="plug-text">
-                                        <label class="plug-title">System</label>
-                                        <label class="plug-sub">OS, hardware &amp; defaults</label>
-                                    </box>
-                                </button>
-                            </grid>
-                        </box>
+                    <box id="cat-system" class="cat-band cat-band-sep">
+                        <grid id="grid-system" class="cat-grid" columns="5" gap="4">
+                            <button id="plug-datetime" class="plug-tile" tooltip="Configure 12h / 24h panel clock, date display, and time zone" on-click="on_open_datetime">
+                                <icon name="preferences-system-time" size="40"/>
+                                <label class="plug-title">Date &amp; Time</label>
+                            </button>
+                            <button id="plug-users" class="plug-tile" tooltip="Manage user accounts, password, and screen lock" on-click="on_open_users">
+                                <icon name="system-users" size="40"/>
+                                <label class="plug-title">Users &amp; Accounts</label>
+                            </button>
+                            <button id="plug-system" class="plug-tile" tooltip="View Ruby OS, hardware specs, storage, and restore defaults" on-click="on_open_system">
+                                <icon name="preferences-system" size="40"/>
+                                <label class="plug-title">System</label>
+                            </button>
+                        </grid>
                     </box>
                 </box>
             </scroll-view>
@@ -144,7 +106,8 @@
                         <mode-buttons id="desktop-tabs" items="Appearance|Wallpaper|Dock &amp; Panel|Multitasking" selected="0" on-change="on_desktop_tab"/>
                     </box>
 
-                    <stack id="desktop-stack" active="dtab-appearance">
+                    <box class="pane-well">
+                        <stack id="desktop-stack" active="dtab-appearance">
                         <!-- Desktop Tab 0: Appearance -->
                         <box id="dtab-appearance" class="tab-pane">
                             <box class="card">
@@ -509,7 +472,8 @@
                                 </grid>
                             </box>
                         </box>
-                    </stack>
+                        </stack>
+                    </box>
                 </box>
             </scroll-view>
 
@@ -522,7 +486,8 @@
                         <mode-buttons id="displays-tabs" items="Displays|Night Light" selected="0" on-change="on_displays_tab"/>
                     </box>
 
-                    <stack id="displays-stack" active="disptab-displays">
+                    <box class="pane-well">
+                        <stack id="displays-stack" active="disptab-displays">
                         <box id="disptab-displays" class="tab-pane">
                             <box class="card display-canvas">
                                 <canvas id="disp-preview-cv" class="disp-preview-cv"/>
@@ -579,7 +544,8 @@
                                 </box>
                             </box>
                         </box>
-                    </stack>
+                        </stack>
+                    </box>
                 </box>
             </scroll-view>
 
@@ -592,7 +558,8 @@
                         <mode-buttons id="keyboard-tabs" items="Layout|Behavior|Shortcuts" selected="0" on-change="on_keyboard_tab"/>
                     </box>
 
-                    <stack id="keyboard-stack" active="kbtab-layout">
+                    <box class="pane-well">
+                        <stack id="keyboard-stack" active="kbtab-layout">
                         <box id="kbtab-layout" class="tab-pane"/>
 
                         <box id="kbtab-behavior" class="tab-pane">
@@ -697,7 +664,8 @@
                                 </grid>
                             </box>
                         </box>
-                    </stack>
+                        </stack>
+                    </box>
                 </box>
             </scroll-view>
 
@@ -710,7 +678,8 @@
                         <mode-buttons id="mouse-tabs" items="Clicking|Mouse|Touchpad &amp; Gestures" selected="0" on-change="on_mouse_tab"/>
                     </box>
 
-                    <stack id="mouse-stack" active="mstab-clicking">
+                    <box class="pane-well">
+                        <stack id="mouse-stack" active="mstab-clicking">
                         <box id="mstab-clicking" class="tab-pane">
                             <box class="card">
                                 <label class="title-3">Clicking Behavior</label>
@@ -801,7 +770,8 @@
                                 </box>
                             </box>
                         </box>
-                    </stack>
+                        </stack>
+                    </box>
                 </box>
             </scroll-view>
 
@@ -819,6 +789,7 @@
                         </box>
                     </box>
 
+                    <box class="pane-well">
                     <box class="card">
                         <box class="row between">
                             <box class="row spaced grow-col">
@@ -879,6 +850,7 @@
                             </box>
                         </grid>
                     </box>
+                    </box>
                 </box>
             </scroll-view>
 
@@ -887,38 +859,42 @@
             <!-- ============================================================ -->
             <scroll-view id="page-network" class="page-scroll">
                 <box class="page-clamp">
-                    <box class="settings-page-hdr">
-                        <icon name="network-wired" size="48"/>
-                        <box class="tight grow-col">
-                            <box class="row tight">
-                                <label class="title-2">Wired Ethernet</label>
+                    <box class="pane-well">
+                        <box class="card">
+                            <box class="row between">
+                                <box class="row spaced grow-col">
+                                    <icon name="network-wired" size="28"/>
+                                    <box class="tight grow-col">
+                                        <label class="title-3">Wired Ethernet</label>
+                                        <label class="caption">Automatic (DHCP)</label>
+                                    </box>
+                                </box>
                                 <label class="status-pill-ok">Connected</label>
                             </box>
-                            <label class="caption">Wired Ethernet · Automatic (DHCP)</label>
                         </box>
-                    </box>
 
-                    <box class="card">
-                        <label class="title-3">Connection Details</label>
-                        <box class="row between">
-                            <label class="dim-label">IPv4 Configuration</label>
-                            <label>Automatic (DHCP)</label>
-                        </box>
-                        <box class="row between row-div">
-                            <label class="dim-label">Link Status</label>
-                            <label>Active</label>
-                        </box>
-                        <box class="row between row-div">
-                            <label class="dim-label">Default Route</label>
-                            <label>Automatic (DHCP)</label>
-                        </box>
-                        <box class="row between row-div">
-                            <label class="dim-label">DNS Resolver</label>
-                            <label>Automatic (DHCP)</label>
-                        </box>
-                        <box class="row between row-div">
-                            <label class="dim-label">Traffic Activity</label>
-                            <label>Active</label>
+                        <box class="card">
+                            <label class="title-3">Connection Details</label>
+                            <box class="row between">
+                                <label class="dim-label">IPv4 Configuration</label>
+                                <label>Automatic (DHCP)</label>
+                            </box>
+                            <box class="row between row-div">
+                                <label class="dim-label">Link Status</label>
+                                <label>Active</label>
+                            </box>
+                            <box class="row between row-div">
+                                <label class="dim-label">Default Route</label>
+                                <label>Automatic (DHCP)</label>
+                            </box>
+                            <box class="row between row-div">
+                                <label class="dim-label">DNS Resolver</label>
+                                <label>Automatic (DHCP)</label>
+                            </box>
+                            <box class="row between row-div">
+                                <label class="dim-label">Traffic Activity</label>
+                                <label>Active</label>
+                            </box>
                         </box>
                     </box>
                 </box>
@@ -933,7 +909,8 @@
                         <mode-buttons id="apps-tabs" items="Default Apps|Installed Apps" selected="0" on-change="on_apps_tab"/>
                     </box>
 
-                    <stack id="apps-stack" active="appstab-defaults">
+                    <box class="pane-well">
+                        <stack id="apps-stack" active="appstab-defaults">
                         <box id="appstab-defaults" class="tab-pane">
                             <box class="card">
                                 <label class="title-3">Default Applications</label>
@@ -1033,23 +1010,17 @@
                                 <box id="apps-list" class="apps-list row-div"/>
                             </box>
                         </box>
-                    </stack>
+                        </stack>
+                    </box>
                 </box>
             </scroll-view>
 
             <!-- ============================================================ -->
-            <!-- Plug 8: Date & Time (SettingsPage Header + Live Clock Sync)  -->
+            <!-- Plug 8: Date & Time (Live Clock Sync)                        -->
             <!-- ============================================================ -->
             <scroll-view id="page-datetime" class="page-scroll">
                 <box class="page-clamp">
-                    <box class="settings-page-hdr">
-                        <icon name="preferences-system-time" size="48"/>
-                        <box class="tight grow-col">
-                            <label class="title-2">Date &amp; Time</label>
-                            <label id="dt-header-sub" class="caption">24-Hour Clock · UTC · Synced live with the top bar</label>
-                        </box>
-                    </box>
-
+                    <box class="pane-well">
                     <box class="card">
                         <box class="row between">
                             <box class="tight grow-col">
@@ -1092,6 +1063,7 @@
                             <label class="monospace">UTC (UTC+00:00)</label>
                         </box>
                     </box>
+                    </box>
                 </box>
             </scroll-view>
 
@@ -1104,7 +1076,8 @@
                         <mode-buttons id="system-tabs" items="Operating System|Hardware" selected="0" on-change="on_system_tab"/>
                     </box>
 
-                    <stack id="system-stack" active="systab-os">
+                    <box class="pane-well">
+                        <stack id="system-stack" active="systab-os">
                         <box id="systab-os" class="tab-pane">
                             <box class="card">
                                 <box class="row spaced">
@@ -1186,7 +1159,8 @@
                                 </box>
                             </box>
                         </box>
-                    </stack>
+                        </stack>
+                    </box>
                 </box>
             </scroll-view>
 
@@ -1195,14 +1169,7 @@
             <!-- ============================================================ -->
             <scroll-view id="pane-sound" class="page-scroll">
                 <box class="page-clamp">
-                    <box class="settings-page-hdr">
-                        <icon name="preferences-desktop-sound" size="48"/>
-                        <box class="tight grow-col">
-                            <label class="title-2">Sound</label>
-                            <label class="caption">Output volume, alert sounds, and audio devices</label>
-                        </box>
-                    </box>
-
+                    <box class="pane-well">
                     <box class="card">
                         <box class="row between">
                             <box class="row spaced grow-col">
@@ -1241,6 +1208,7 @@
                             </box>
                         </box>
                     </box>
+                    </box>
                 </box>
             </scroll-view>
 
@@ -1249,14 +1217,7 @@
             <!-- ============================================================ -->
             <scroll-view id="pane-power" class="page-scroll">
                 <box class="page-clamp">
-                    <box class="settings-page-hdr">
-                        <icon name="preferences-system-power" size="48"/>
-                        <box class="tight grow-col">
-                            <label class="title-2">Power</label>
-                            <label class="caption">Power mode, display sleep, and power button behavior</label>
-                        </box>
-                    </box>
-
+                    <box class="pane-well">
                     <box class="card">
                         <box class="tight grow-col">
                             <label class="title-3">Power Mode</label>
@@ -1280,6 +1241,7 @@
                             <mode-buttons id="power-button-action" items="Ask|Shut Down|Suspend" selected="0" on-change="on_power_button_action_change"/>
                         </box>
                     </box>
+                    </box>
                 </box>
             </scroll-view>
 
@@ -1288,6 +1250,7 @@
             <!-- ============================================================ -->
             <scroll-view id="pane-users" class="page-scroll">
                 <box class="page-clamp">
+                    <box class="pane-well">
                         <box class="card">
                             <box class="row between">
                                 <box class="row spaced grow-col">
@@ -1358,6 +1321,7 @@
                                 <button id="btn-user-create" class="suggested-action" on-click="on_user_create">Create Account</button>
                             </box>
                         </box>
+                    </box>
                 </box>
             </scroll-view>
         </stack>
